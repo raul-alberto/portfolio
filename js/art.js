@@ -178,34 +178,61 @@ function ironclad(c, t) {
 }
 
 function pennypath(c, t) {
-  // spreadsheet frame
-  const cols = 'ABCDEFGHIJ'
-  for (let i = 0; i < cols.length; i++) text(c, cols[i], 190 + i * 132, 186, `500 20px ${SANS}`, C.mute, 'center')
-  line(c, [[120, 200], [1480, 200]], C.faint, 2)
-  for (let r = 0; r < 12; r++) text(c, String(r + 1), 100, 240 + r * 46, `400 18px ${SANS}`, 'rgba(138,138,136,.6)', 'right')
-  // goal rings (fictional sample values from the project's demo data)
-  ;[[330, .42], [610, .9], [890, .25]].forEach(([x, p], i) => {
-    const y = 420, R = 96, grow = Math.min(1, p + .02 * Math.sin(t * 2 + i))
-    c.lineWidth = 24; c.lineCap = 'round'
-    c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.strokeStyle = C.faint; c.stroke()
-    c.beginPath(); c.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * grow); c.strokeStyle = i === 1 ? C.violet : 'rgba(137,110,222,.75)'; c.stroke()
-    c.lineCap = 'butt'
-    text(c, Math.round(p * 100) + '%', x, y + 14, `300 44px ${SERIF}`, C.ink, 'center')
+  // the dashboard's structure: three summary cards, a 20-segment bar per goal, net saved per month
+  ;['SAVED SO FAR', 'STILL TO SAVE', 'THIS MONTH'].forEach((h, i) => {
+    const x = 120 + i * 470
+    box(c, x, 150, 440, 130, { fill: '#151517', r: 12 })
+    text(c, h, x + 28, 196, `500 18px ${SANS}`, C.mute, 'left', 2)
+    rr(c, x + 28, 222, [220, 190, 150][i], 26, 6); c.fillStyle = i === 2 ? C.violet : 'rgba(237,237,235,.5)'; c.fill()
   })
-  // saved vs target bars
-  const bars = [[1, .42], [.3, .27], [.2, .22], [.6, .1], [.4, 0], [.16, .04]]
-  bars.forEach(([tg, sv], i) => {
-    const x = 1110 + i * 58, h0 = 620
-    rr(c, x, h0 - tg * 300, 22, tg * 300, 4); c.fillStyle = 'rgba(237,237,235,.12)'; c.fill()
-    if (sv) { rr(c, x + 24, h0 - sv * 300, 22, sv * 300, 4); c.fillStyle = C.violet; c.fill() }
+  // goal progress, fictional values from the project's demo workbook; bars round down to the step below
+  const goals = [.63, .71, .39, 1, 0, .42]
+  goals.forEach((p, i) => {
+    const y = 360 + i * 64, on = Math.floor(p * 20), run = Math.floor(t * 10) % 24
+    rr(c, 120, y - 22, [150, 120, 130, 70, 140, 120][i], 12, 6); c.fillStyle = C.dim; c.fill()
+    for (let k = 0; k < 20; k++) {
+      rr(c, 120 + k * 36, y, 32, 12, 2)
+      c.fillStyle = k < on ? (t && k === run ? '#b6a4ee' : C.violet) : C.faint; c.fill()
+    }
+    text(c, Math.round(p * 100) + '%', 940, y + 12, `300 30px ${SERIF}`, C.ink, 'right')
   })
-  line(c, [[1100, 622], [1460, 622]], C.dim, 2)
-  // transactions
-  for (let r = 0; r < 3; r++) {
-    const y = 610 + r * 46
-    ;[[170, 120], [330, 220], [600, 150], [800, 110]].forEach(([x, w], k) => { rr(c, x, y, w, 12, 6); c.fillStyle = k === 3 ? 'rgba(137,110,222,.6)' : C.faint; c.fill() })
-  }
+  // net saved per month (demo figures)
+  const nets = [950, 600, 100, 50, 600, 450, 300, 350, 0, 450, 450, 280]
+  nets.forEach((v, i) => {
+    const h = v / 950 * 300 * (t ? Math.min(1, .25 + ((t * .7 + i * .04) % 1.4)) : 1)
+    rr(c, 1080 + i * 33, 700 - h, 22, Math.max(h, 1), 3); c.fillStyle = i === 11 ? C.violet : 'rgba(237,237,235,.28)'; c.fill()
+  })
+  line(c, [[1072, 702], [1480, 702]], C.dim, 2)
+  text(c, 'net saved per month', 1080, 742, `400 20px ${SANS}`, C.mute)
   text(c, 'demonstration data', 1480, 836, `400 22px ${SANS}`, C.mute, 'right')
+}
+
+function gainforge(c, t) {
+  // slider 0..6, gain 2^v; at rest it sits on the default (2, 4x)
+  const v = t ? 3 + 3 * Math.sin(t * .9 - Math.PI / 2) * .999 : 2, gx = x => 120 + x / 6 * 520
+  rr(c, 120, 226, 520, 10, 5); c.fillStyle = C.faint; c.fill()
+  rr(c, 120, 226, gx(v) - 120, 10, 5); c.fillStyle = C.violet; c.fill()
+  dot(c, gx(v), 231, 17, C.ink)
+  ;[[0, '1×'], [2, '4×'], [4, '16×'], [6, '64×']].forEach(([x, l]) => { line(c, [[gx(x), 258], [gx(x), 270]], C.dim, 2); text(c, l, gx(x), 300, `400 22px ${SANS}`, C.mute, 'center') })
+  text(c, 'gain = 2^value', 120, 180, `400 24px ${SERIF}`, C.mute)
+  if (v >= 4.5) text(c, 'caution', 640, 180, `500 20px ${SANS}`, C.red, 'right', 2)
+  // waveform after the gain, hard-clipped at full scale
+  const X0 = 760, W = 720, Y0 = 250, A = 110, g = Math.pow(2, v) * .12
+  line(c, [[X0, Y0 - A], [X0 + W, Y0 - A]], C.dim, 2, [6, 8]); line(c, [[X0, Y0 + A], [X0 + W, Y0 + A]], C.dim, 2, [6, 8])
+  text(c, 'full scale', X0 + W, Y0 - A - 14, `400 18px ${SANS}`, C.mute, 'right')
+  const pts = []
+  for (let i = 0; i <= 180; i++) { const x = i / 180, y = Math.max(-1, Math.min(1, g * Math.sin(x * Math.PI * 6 + t * 3))); pts.push([X0 + x * W, Y0 - y * A]) }
+  line(c, pts, g > 1 ? C.red : C.violet, 3)
+  // audio chain inside the page, with the parallel clean branch used by Turn off
+  const nodes = [['media element', 120], ['GainNode', 470], ['WaveShaper ±1', 820], ['output', 1170]]
+  nodes.forEach(([l, x], i) => {
+    box(c, x, 470, 300, 84, { fill: '#17171a', r: 12, stroke: i === 1 || i === 2 ? C.violet : C.dim })
+    text(c, l, x + 150, 522, `500 24px ${SANS}`, C.ink, 'center')
+    if (i) { line(c, [[x - 50, 512], [x - 6, 512]], C.dim, 2); arrowHead(c, x - 4, 512, 0, 12, C.dim) }
+  })
+  line(c, [[270, 554], [270, 650], [1320, 650], [1320, 560]], C.dim, 2, [6, 8]); arrowHead(c, 1320, 558, -Math.PI / 2, 12, C.dim)
+  text(c, 'clean branch at 1×, used by Turn off', 795, 690, `400 20px ${SANS}`, C.mute, 'center')
+  const [px, py] = along([[420, 512], [1170, 512]], t * .3); if (t) dot(c, px, py, 6, C.violet)
 }
 
 function helpdesk(c, t) {
@@ -307,7 +334,7 @@ const MOTIFS = {
 }
 
 export const DRAW = {
-  'clip-patch': clipPatch, 'ctx-slim': ctxSlim, 'traffic-light': traffic, ironclad, pennypath, helpdesk, 'db-docs': dbDocs,
+  'clip-patch': clipPatch, 'ctx-slim': ctxSlim, 'traffic-light': traffic, ironclad, pennypath, gainforge, helpdesk, 'db-docs': dbDocs,
 }
 
 // Render one item into a canvas of width w (16:9). item: {kind:'project'|'interest', id, title, n}

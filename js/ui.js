@@ -35,20 +35,42 @@ window.addEventListener('keydown', e => {
 }, true)
 
 /* ---------- project detail ---------- */
+// A hosted file downloads under its own name; anything else opens in a new tab.
+const linkHTML = (l, i = 0) => l.download
+  ? `<a class="btn${i === 0 ? ' primary' : ''}" href="${esc(l.href)}" download="${esc(l.download)}">${esc(l.label)} ↓${l.meta ? `<span class="meta">${esc(l.meta)}</span>` : ''}</a>`
+  : `<a class="btn" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`
 const lb = document.getElementById('lb')
 export function openProject(id) {
   const p = PROJECTS.find(x => x.id === id); if (!p) return
   const n = PROJECTS.indexOf(p) + 1
-  const fig = lb.querySelector('.lb-media'); fig.innerHTML = ''
-  if (p.media) {
-    const img = new Image(); img.src = p.media.src; img.width = p.media.w; img.height = p.media.h; img.alt = p.media.caption; img.decoding = 'async'
-    fig.append(img)
+  const fig = lb.querySelector('.lb-media'); fig.innerHTML = ''; fig.classList.remove('tabbed')
+  const shots = p.gallery || (p.media ? [p.media] : [])
+  const cap = document.createElement('figcaption')
+  if (shots.length) {
+    const img = new Image(); img.decoding = 'async'
+    // the screenshot opens full size in a new tab, which matters on phones
+    const full = document.createElement('a'); full.target = '_blank'; full.rel = 'noopener'; full.className = 'lb-full'; full.append(img)
+    const show = i => { const m = shots[i]; img.src = m.src; img.width = m.w; img.height = m.h; img.alt = m.caption; cap.textContent = m.caption; full.href = m.src; full.setAttribute('aria-label', `${m.caption} Open full size in a new tab.`) }
+    show(0); fig.append(full)
+    if (shots.length > 1) {
+      // screenshot switcher: a tab per screen, arrow keys move between them
+      const tabs = document.createElement('div'); tabs.className = 'lb-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', `${p.title} screenshots`)
+      tabs.innerHTML = shots.map((m, i) => `<button type="button" role="tab" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(m.label)}</button>`).join('')
+      const btns = [...tabs.children]
+      const pick = (i, focus) => { btns.forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1 }); show(i); if (focus) btns[i].focus() }
+      tabs.addEventListener('click', e => { const i = btns.indexOf(e.target.closest('button')); if (i >= 0) pick(i) })
+      tabs.addEventListener('keydown', e => {
+        const i = btns.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+        if (i >= 0 && d) { e.preventDefault(); pick((i + d + btns.length) % btns.length, true) }
+      })
+      fig.prepend(tabs); fig.classList.add('tabbed')
+      shots.slice(1).forEach(m => { new Image().src = m.src }) // warm the cache so switching is instant
+    }
   } else {
     const cv = makeArt({ kind: 'project', id: p.id, title: p.title, n }, 1600); cv.setAttribute('role', 'img')
     cv.setAttribute('aria-label', `Illustration of ${p.title}`); fig.append(cv)
+    cap.textContent = 'Illustration of how the project works. Not a screenshot.'
   }
-  const cap = document.createElement('figcaption')
-  cap.textContent = p.media ? p.media.caption : 'Illustration of how the project works. Not a screenshot.'
   fig.append(cap)
   lb.querySelector('.lb-kicker').innerHTML = `<span>${String(n).padStart(2, '0')}</span><span>${esc(p.category)}</span><span>${esc(p.period)}</span>${statusHTML(p.status)}<span>${esc(p.statusNote)}</span>`
   lb.querySelector('#lb-title').textContent = p.title
@@ -59,15 +81,15 @@ export function openProject(id) {
     <div class="lb-side">
       <div><h3>Technologies</h3><ul class="chips">${chipsHTML(p.tech)}</ul></div>
       ${p.note ? `<p class="lb-note">${esc(p.note)}</p>` : ''}
-      ${p.links.length ? `<div><h3>Links</h3><div class="links">${p.links.map(l => `<a class="btn" href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`).join('')}</div></div>` : ''}
+      ${p.links.length ? `<div><h3>${p.links.every(l => l.download) ? 'Try it' : 'Links'}</h3><div class="links">${p.links.map(linkHTML).join('')}</div></div>` : ''}
     </div>`
-  lb.querySelector('.lb-scroll').scrollTop = 0
   const card = lb.querySelector('.lb-card')
   open(lb, {
     focus: '#lb-close',
     enter: m => { gsap().fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .4 * m, ease: 'power2.out' }); gsap().fromTo(card, { y: 24 * m, scale: 1 - .03 * m }, { y: 0, scale: 1, duration: .8 * m, ease: EXPO }) },
     exit: (m, done) => { gsap().to(card, { y: 16 * m, duration: .3 * m, ease: 'power2.out' }); gsap().to(lb, { opacity: 0, duration: .3 * m, ease: 'power2.out', onComplete: () => { done(); fig.innerHTML = '' } }) },
   })
+  lb.querySelector('.lb-scroll').scrollTop = 0 // after open(): a hidden element ignores scrollTop
 }
 document.getElementById('lb-close').addEventListener('click', () => closeEl(lb))
 lb.addEventListener('click', e => { if (e.target.classList.contains('lb-scroll')) closeEl(lb) })
