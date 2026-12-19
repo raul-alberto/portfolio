@@ -1,25 +1,124 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Raul — IT Support & Systems Administration Technician</title>
-<meta name="description" content="Raul, IT Support & Systems Administration Technician in Ponta Delgada, Azores. Windows Server, Active Directory, Linux, Networking, SQL Server. Open to remote and on-site roles." />
-<meta name="author" content="Raul" /><meta name="theme-color" content="#090C0E" />
-<meta property="og:type" content="website" /><meta property="og:title" content="Raul — IT Support & Systems Administration" />
-<meta property="og:description" content="Windows Server • Active Directory • Linux • Networking • SQL Server. Ex-IT & Help Desk Intern at Lotacor." />
-<meta name="twitter:card" content="summary" />
-<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./assets/index-D1VOMsS2.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-KUj-Pjsr.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raul Alberto — IT Systems &amp; Software Development</title>
+<meta name="description" content="Explore the projects, technical interests, professional experience, and work of Raul Alberto, an IT systems and software development enthusiast from the Azores.">
+<meta name="theme-color" content="#0c0c0d">
+<meta property="og:title" content="Raul Alberto — IT Systems &amp; Software Development">
+<meta property="og:description" content="Projects, technical interests and experience of Raul Alberto, an IT systems and software development enthusiast from the Azores.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
 </head>
 <body>
-<div id="root"></div>
-<noscript><main style="font-family:system-ui;max-width:640px;margin:40px auto;padding:0 20px;color:#e2e8f0;background:#090C0E">
-<h1>Raul — IT Support &amp; Systems Administration Technician</h1>
-<p>Ponta Delgada, Azores, Portugal. Open to remote and on-site IT Support / Junior SysAdmin roles.</p>
-<p><b>Skills:</b> Windows Server, Active Directory, Windows 10/11 troubleshooting, DNS/DHCP, TCP/IP, Linux (Ubuntu/Debian), Bash &amp; Python basics, Microsoft SQL Server &amp; SSMS, Help Desk workflows.</p>
-<p><b>Experience:</b> IT &amp; Help Desk Intern at Lotacor (Apr–Aug 2026): built an internal ticketing system and documented SQL Server databases. Level 4 Technical Diploma in IT Systems, Networks &amp; Programming, ENTA (2026).</p>
-<p><b>Open source:</b> Clip-Patch, a Go command-line tool that safely applies AI-generated patches from the clipboard (MIT License, github.com/raul-alberto/clip-patch).</p>
-<p>Languages: Portuguese (native), English (fluent).</p></main></noscript>
-</body></html>
+<a class="skip" href="#profile" data-open="profile">Skip to profile and CV</a>
+
+<nav class="nav" id="nav" aria-label="Main">
+  <a class="logo" href="#gallery" data-route="gallery" aria-label="Raul Alberto, go to Gallery">Raul Alberto</a>
+  <span class="sep" aria-hidden="true"></span>
+  <a class="pill" href="#gallery" data-route="gallery"><span class="lab">Gallery</span><span class="num">01</span></a>
+  <a class="pill" href="#projects" data-route="projects"><span class="lab">Projects</span><span class="num">02</span></a>
+  <a class="pill" href="#about" data-route="about"><span class="lab">About</span><span class="num">03</span></a>
+  <span class="sep" aria-hidden="true"></span>
+  <button class="dot" id="dot" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i></button>
+</nav>
+<div class="menu" id="menu" role="menu" aria-label="Shortcuts" hidden>
+  <p data-bind="availability"></p>
+  <div id="menu-links"></div>
+</div>
+
+<div class="cursor-lab" id="curLab" aria-hidden="true">Overview</div>
+<div class="p-cursor" id="pCur" aria-hidden="true">View</div>
+
+<main>
+<!-- 1. GALLERY -->
+<section class="view" id="view-gallery" aria-label="Gallery: projects and interests">
+  <h1 class="sr-only">Raul Alberto — IT Systems &amp; Software Development</h1>
+  <div class="cv" id="g-cv"></div>
+  <div class="g-side" aria-hidden="true"><span class="mask"><span class="w" data-side-word data-bind="name"></span></span><span class="mask"><span class="w" data-side-word data-bind="headline"></span></span></div>
+  <div class="g-counter" aria-hidden="true"><span id="g-count">001</span></div>
+  <div class="g-cap" id="g-cap" aria-hidden="true"><div class="in"><b></b><em></em></div></div>
+  <div class="g-hint" id="g-hint" aria-hidden="true">DRAG TO EXPLORE</div>
+  <nav class="g-index" id="g-index" aria-label="Gallery index"><p>Index</p><ul></ul></nav>
+  <div class="g-ov glass" id="g-ov" role="dialog" aria-modal="false" aria-labelledby="g-ov-title" hidden>
+    <div class="g-ov-head">
+      <h2 id="g-ov-title"><span class="t"></span><span class="cat"></span></h2>
+      <button class="btn" id="g-ov-close" type="button">Close</button>
+    </div>
+    <p class="meta-line"></p>
+    <p class="d"></p>
+    <p class="s"></p>
+    <ul class="chips"></ul>
+    <div class="actions"></div>
+  </div>
+</section>
+
+<!-- 2. PROJECTS -->
+<section class="view" id="view-projects" aria-label="Projects">
+  <h2 class="sr-only">Projects</h2>
+  <div class="cv" id="p-cv"></div>
+  <ul class="sr-list" id="p-list" aria-label="Project list"></ul>
+</section>
+
+<!-- 3. ABOUT -->
+<section class="view" id="view-about" aria-label="About">
+  <div class="cv" id="a-cv"></div>
+  <div class="a-copy sr-only" id="a-copy"></div>
+  <button class="a-profile btn glass" type="button" data-open="profile">Profile &amp; CV</button>
+  <div class="a-scroll" id="a-hint" aria-hidden="true">Scroll <span>→</span></div>
+</section>
+</main>
+
+<!-- project detail -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+  <div class="lb-scroll">
+    <article class="lb-card">
+      <button class="btn lb-close" id="lb-close" type="button">Close</button>
+      <figure class="lb-media"></figure>
+      <header class="lb-head">
+        <p class="lb-kicker"></p>
+        <h2 id="lb-title"></h2>
+        <p class="lb-sum"></p>
+      </header>
+      <div class="lb-body"></div>
+    </article>
+  </div>
+</div>
+
+<!-- profile sheet -->
+<aside class="sheet" id="profile" role="dialog" aria-modal="true" aria-labelledby="profile-title" hidden>
+  <div class="sheet-scroll">
+    <div class="sheet-bar"><button class="btn" type="button" data-close>Close</button></div>
+    <div id="profile-body"></div>
+  </div>
+</aside>
+
+<!-- CV -->
+<div class="cvd" id="cv" role="dialog" aria-modal="true" aria-label="Curriculum vitae" hidden>
+  <div class="cvd-scroll">
+    <div class="cvd-bar">
+      <span>Curriculum vitae</span>
+      <div class="cvd-actions" id="cv-actions"></div>
+      <button class="btn" type="button" data-close>Close</button>
+    </div>
+    <div class="cv-doc" id="cv-body"></div>
+  </div>
+</div>
+
+<noscript>
+  <div class="nojs">
+    <h1>Raul Alberto</h1>
+    <p>IT Systems &amp; Software Development · São Miguel, Azores, Portugal</p>
+    <p>This site uses JavaScript and WebGL. The CV is also available as a plain page: <a href="cv.html">cv.html</a>.</p>
+  </div>
+</noscript>
+</body>
+</html>
