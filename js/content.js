@@ -28,11 +28,11 @@ export const PROFILE = {
 
 // Status vocabulary. `tone` drives the colour of the status mark.
 // "Download CV" menu. An entry with `file: null` is shown as unavailable and links nowhere.
-// pt:   the owner's original CV (Raul-CV-2.pdf), served unchanged from the site root.
+// pt:   the owner's CV, an unchanged copy of Raul-PT-CV.pdf (address reduced to São Miguel, Azores, Portugal).
 // ca:   not written yet. When the real resume exists, save it as cv/Raul-Resume-Canada.pdf and set `file` to that path.
 // both: only offered when pt, ca and this ZIP all have a file. Build it with `python scripts/build-cv-zip.py`, then set `file`.
 export const CV_DOWNLOADS = [
-  { id: 'pt', label: 'Portugal — CV', format: 'PDF', file: 'Raul-CV-2.pdf', saveAs: 'Raul-CV-2.pdf' },
+  { id: 'pt', label: 'Portugal — CV', format: 'PDF', file: 'cv/Raul-Alberto-CV-Portugal.pdf', saveAs: 'Raul-Alberto-CV-Portugal.pdf' },
   { id: 'ca', label: 'Canada — Resume', format: 'PDF', file: null, saveAs: 'Raul-Resume-Canada.pdf' },
   { id: 'both', label: 'Download Both', format: 'ZIP', file: null, saveAs: 'Raul-Alberto-CV-Portugal-Canada.zip' },
 ]
