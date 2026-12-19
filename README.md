@@ -1,22 +1,22 @@
-# Raul — IT Systems Portfolio
+# Raul Alberto — portfolio
 
-React + TypeScript + Vite + Tailwind + Framer Motion + Lucide.
+Personal portfolio: https://raul-alberto.github.io/portfolio/
 
-## Run
-    npm install
-    npm run dev        # local
-    npm run build      # type-check + production build into dist/
+Static site with no build step. Three.js 0.160.0 and GSAP 3.12.5 load from a CDN. All personal and project facts live in `js/content.js`.
 
-## Edit your details
-Everything is in `src/data/portfolioData.ts`:
-- `profile.email`, `profile.linkedin`, `profile.github` — empty by default; each contact item (and the CLI `contact` command) appears only once filled
-- `projects[].repo` / `projects[].demo` — paste URLs; empty slots are hidden
-- Update the static name/skills in the `<noscript>` and `<meta>` tags in `index.html` if they change.
+## Run locally
 
-## Add your CV
-Replace `public/cv/Raul-CV.pdf` with your PDF (keep the filename, or change `profile.cv`).
+ES modules need a server:
 
-## Deploy to GitHub Pages
-`vite.config.ts` uses `base: './'`, so it works from any repo path.
-1. Push to a GitHub repo, then run `npm run deploy` (builds and publishes `dist/` to the `gh-pages` branch).
-2. Repo Settings → Pages → Source: "Deploy from a branch" → `gh-pages` / root.
+```
+python -m http.server 8123
+# open http://localhost:8123/
+```
+
+## Deploy
+
+GitHub Pages serves the `gh-pages` branch. It holds the same files as this branch, without `scripts/`, `README.md` and `.gitignore`. Copy the site files to `gh-pages`, commit and push; GitHub Pages publishes them.
+
+## CV downloads
+
+The "Download CV" menu reads `CV_DOWNLOADS` in `js/content.js`. To add the Canadian resume, save it as `cv/Raul-Resume-Canada.pdf`, set its `file`, run `python scripts/build-cv-zip.py`, then set `file` for "Download Both".
