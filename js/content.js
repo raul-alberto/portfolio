@@ -44,6 +44,7 @@ export const STATUS = {
   internship: { label: 'Internship', tone: 'mute' },
   development: { label: 'In development', tone: 'red' },
   validation: { label: 'In validation', tone: 'red' },
+  functional: { label: 'Functionally validated', tone: 'violet' },
   download: { label: 'Downloadable', tone: 'violet' },
 }
 
@@ -132,8 +133,8 @@ export const PROJECTS = [
     title: 'Gainforge',
     category: 'Browser Extension / Web Audio',
     period: '2026',
-    status: 'validation',
-    statusNote: 'v0.1.0, temporary add-on',
+    status: 'functional',
+    statusNote: 'v0.1.1, distribution pending',
     summary:
       'A Firefox extension that makes a quiet tab louder with one slider, up to a deliberately distorted 64×. Firefox has no tab-capture API, so it attaches a Web Audio graph to the page\u2019s own media, and refuses media it cannot process safely instead of silencing the page.',
     details: [
@@ -143,9 +144,10 @@ export const PROJECTS = [
       'Checks for DRM, live streams and cross-origin media before attaching, because an attachment cannot be undone and would leave such a page silent.',
       'Turn off crossfades to a clean branch at unity gain, since Web Audio cannot release a media element once it is attached.',
       'An injection handshake stops a second content script from playing the audio twice. Live testing in Firefox found the two browser behaviours that made it necessary.',
-      '12 unit tests run the real content script against stubbed DOM, Web Audio and extension APIs in Node.',
+      'Validated in a real Firefox 162: a scripted run opens the actual toolbar popup and measures every level at the audio output, from 1\u00d7 to the clipped 64\u00d7, through pause, seek, reload, navigation, closed tabs, an unloaded event page and every refusal. 44 of 46 checks pass: one failure is the limitation below, the other a test-page load error that also occurs without the extension.',
+      '17 unit tests run the real content and background scripts against stubbed DOM, Web Audio and extension APIs in Node.',
     ],
-    note: 'Unsigned, so Firefox loads it only as a temporary add-on. Verified in Firefox 162 against a local test page; real sites and the audible result are not tested yet. No public repository yet.',
+    note: 'A Mozilla-signed 0.1.0 package exists for self-distribution, but the fixes found during validation are in 0.1.1, which is not signed yet. Not listed on addons.mozilla.org. Known limitation: a page that already sends its audio through its own Web Audio graph is heard twice. Major media sites are untested. No public repository yet.',
     tech: ['JavaScript', 'WebExtensions (MV3)', 'Web Audio API', 'Firefox', 'node:test'],
     links: [],
     media: { src: 'assets/media/gainforge-popup-states.png', w: 1920, h: 860, caption: 'The real popup in three states, rendered from the extension\u2019s own files in Firefox with the browser API stubbed. Labels added.' },
