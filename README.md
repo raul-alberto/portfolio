@@ -20,3 +20,7 @@ GitHub Pages serves the `gh-pages` branch. It holds the same files as this branc
 ## CV downloads
 
 The "Download CV" menu reads `CV_DOWNLOADS` in `js/content.js`. To add the Canadian resume, save it as `cv/Raul-Resume-Canada.pdf`, set its `file`, run `python scripts/build-cv-zip.py`, then set `file` for "Download Both".
+
+## PennyPath downloads
+
+`downloads/PennyPath.xlsx` (blank) and `downloads/PennyPath-Demo.xlsx` (made-up data) are copies of the workbooks built by the PennyPath project. When they are rebuilt there, copy both here again; the sizes shown on the download buttons live in `js/content.js`.

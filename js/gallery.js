@@ -178,9 +178,10 @@ export function Gallery({ onIntroDone }) {
       ovEl.querySelector('.d').textContent = p.summary
       ovEl.querySelector('.s').textContent = ''
       ovEl.querySelector('.chips').innerHTML = chipsHTML(p.tech)
-      const gh = p.links.find(l => l.href.includes('github.com'))
+      const gh = p.links.find(l => l.href.includes('github.com')), dl = p.links.find(l => l.download)
       ovEl.querySelector('.actions').innerHTML = `<button class="btn primary" type="button" data-project="${p.id}">Project details</button>` +
-        (gh ? `<a class="btn" href="${esc(gh.href)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : '')
+        (gh ? `<a class="btn" href="${esc(gh.href)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : '') +
+        (dl ? `<a class="btn" href="${esc(dl.href)}" download="${esc(dl.download)}">${esc(dl.label)} ↓</a>` : '')
     } else {
       ovEl.querySelector('.cat').textContent = 'Technical interest'
       ovEl.querySelector('.meta-line').innerHTML = '<span>An area I am learning and practising, not a project.</span>'

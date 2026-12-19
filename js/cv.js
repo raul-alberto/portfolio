@@ -4,6 +4,9 @@ import { esc } from './util.js'
 
 const list = items => `<ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`
 
+// The first web link of a project; hosted downloads are relative paths and mean nothing on paper.
+const web = p => p.links.find(l => l.href.startsWith('https://'))
+
 export function renderCV() {
   const P = PROFILE, certs = verifiedCerts()
   const contact = [
@@ -31,7 +34,7 @@ export function renderCV() {
   <section><h2>Technical skills</h2><div class="cv-skills">${byArea}
     <div><b>Currently exploring:</b> ${exploring.map(esc).join(', ')}</div></div></section>
   <section><h2>Selected projects</h2><div>${PROJECTS.map(p => `<div class="cv-item">
-    <h3>${esc(p.title)} <span class="cv-meta">· ${esc(p.category)} · ${esc(STATUS[p.status].label)}${p.links[0] ? ' · ' + esc(p.links[0].href.replace('https://', '')) : ''}</span></h3>
+    <h3>${esc(p.title)} <span class="cv-meta">· ${esc(p.category)} · ${esc(STATUS[p.status].label)}${web(p) ? ' · ' + esc(web(p).href.replace('https://', '')) : ''}</span></h3>
     <p>${esc(p.summary)}</p></div>`).join('')}</div></section>
   ${certs.length ? `<section><h2>Certifications</h2><div>${list(certs.map(c => c.title))}</div></section>` : ''}
   <section><h2>Contact</h2><div><p>${contact}</p></div></section>`
