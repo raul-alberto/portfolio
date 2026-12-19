@@ -4,7 +4,7 @@
 import pathlib, sys, zipfile
 
 root = pathlib.Path(__file__).resolve().parent.parent
-pt = root / 'Raul-CV-2.pdf'
+pt = root / 'cv' / 'Raul-Alberto-CV-Portugal.pdf'
 ca = root / 'cv' / 'Raul-Resume-Canada.pdf'
 out = root / 'cv' / 'Raul-Alberto-CV-Portugal-Canada.zip'
 
