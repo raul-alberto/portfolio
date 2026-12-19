@@ -2,7 +2,7 @@
 // nothing reaches a shell, and every piece of text that is echoed back goes through esc().
 import { PROFILE, PROJECTS, CV_DOWNLOADS, contactLinks } from './content.js'
 import { openProject, openProfile, openCV, anyOpen } from './ui.js'
-import { esc } from './util.js'
+import { esc, REDUCED, PREFERS_REDUCED, setMotion } from './util.js'
 
 export function Console({ go, replayIntro, canReplay }) {
   const root = document.getElementById('cmd'), out = document.getElementById('cmd-out'), form = document.getElementById('cmd-form')
@@ -46,6 +46,12 @@ export function Console({ go, replayIntro, canReplay }) {
         return `<p class="cmd-m">Downloading ${esc(cv.saveAs)}.</p>`
       }
       openCV(); return `<p class="cmd-m">Opening the CV.${cv ? ` To save it: <a href="${esc(cv.file)}" download="${esc(cv.saveAs)}">${esc(cv.saveAs)}</a>` : ''}</p>`
+    }],
+    motion: ['Animation · motion full, motion reduced or motion system', a => {
+      const now = `<p class="cmd-m">Animation is ${REDUCED ? 'reduced' : 'full'}${PREFERS_REDUCED ? ' · your system asks for reduced motion' : ''}.</p>`
+      if (!a) return now
+      if (!['full', 'reduced', 'system'].includes(a)) return `<p class="cmd-m">Try motion full, motion reduced or motion system.</p>`
+      setMotion(a === 'system' ? null : a); return '<p class="cmd-m">Reloading.</p>'
     }],
     intro: ['Replay the introduction', () => (replayIntro(), '<p class="cmd-m">From the top.</p>')],
     clear: ['Clear this panel', () => { out.replaceChildren(); return null }],

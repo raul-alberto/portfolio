@@ -6,7 +6,7 @@ Static site with no build step. Three.js 0.160.0 and GSAP 3.12.5 load from a CDN
 
 ## Front page
 
-The bare URL opens a short scroll intro whose words are drawn in dots; the same dots then form a bust (`js/home.js`, `js/intro.js`). The bust is procedural, built from signed distance functions in `js/bust-model.js`; no 3D model is downloaded. A command line (`js/console.js`) accepts a fixed set of commands; type `help`, or press `/` on any page. Deep links such as `#projects` skip the intro.
+The bare URL opens a short scroll intro whose words are drawn in dots; the same dots then form a bust (`js/home.js`, `js/intro.js`). The bust is procedural, built from signed distance functions in `js/bust-model.js`, with its proportions fitted to a frontal photo of me; no 3D model is downloaded and the photo is not part of the site. With reduced motion on, the same steps play shorter and gentler; the intro's "Play full animation" button or `motion full` switches to the full version. A command line (`js/console.js`) accepts a fixed set of commands; type `help`, or press `/` on any page. Deep links such as `#projects` skip the intro.
 
 ## Run locally
 

@@ -17,8 +17,9 @@ const VERT = `
   attribute vec3 aNormal, aAmb, aT0, aT1, aT2, aOn;
   attribute vec2 aShade;
   attribute float aPart, aRand, aKey;
-  uniform float uTime, uForm, uStage, uSize, uShine, uDirect, uMotion, uFadeY, uGain;
-  uniform vec2 uHead;
+  // uAmp: 1 for full motion, lower under reduced motion (same choreography, shorter flights). uBreath: idle motion on/off.
+  uniform float uTime, uForm, uStage, uSize, uShine, uDirect, uAmp, uBreath, uFadeY, uGain;
+  uniform vec2 uHead, uRingC, uRingR;
   uniform vec3 uLight;
   varying float vB, vA, vTint;
 
@@ -26,12 +27,12 @@ const VERT = `
   mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1., 0., 0., 0., c, s, 0., -s, c); }
   float hash(float n) { return fract(sin(n) * 43758.5453); }
   float ease(float t) { return t < .5 ? 4. * t * t * t : 1. - pow(-2. * t + 2., 3.) / 2.; }
-  // Progress of one particle through one transition: a sweep from left to right with a little scatter.
+  // Progress of one particle through one chapter change: a sweep from left to right with a little scatter.
   float seg(float s, float k, float spread) {
-    float t = clamp((s - k - (aKey * spread + aRand * .14)) / (1. - spread - .14), 0., 1.);
-    return uMotion > .5 ? ease(t) : step(.5, t);
+    return ease(clamp((s - k - (aKey * spread + aRand * .14)) / (1. - spread - .14), 0., 1.));
   }
   vec3 scatter(float r) { return vec3(hash(r * 17.1) - .5, hash(r * 31.7) - .5, hash(r * 7.3) * .8 + .2); }
+  const float PI = 3.14159265;
 
   void main() {
     float r2 = hash(aRand * 91.7);
@@ -42,47 +43,59 @@ const VERT = `
     vec3 pivot = vec3(0., .1, -.06);
     home = turn * (home - pivot) + pivot;
     n = turn * n;
-    home += n * sin(uTime * 1.3 + aRand * 60.) * .007 * uMotion;            // breathing, each dot on its own clock
-    home.y += sin(uTime * .8) * .008 * (1. - head) * uMotion;                // the shoulders rise and fall
+    home += n * sin(uTime * 1.3 + aRand * 60.) * .007 * uBreath;            // breathing, each dot on its own clock
+    home.y += sin(uTime * .8) * .008 * (1. - head) * uBreath;                // the shoulders rise and fall
 
-    // --- the intro: dust, then each chapter, then the bust ---
-    float f = uMotion > .5 ? ease(clamp((uForm - (aKey * .42 + aRand * .12)) / .46, 0., 1.)) : 1.;
-    float e1 = seg(uStage, 0., .32), e2 = seg(uStage, 1., .32), e3 = seg(uStage, 2., .3);
-    float wob = uMotion * .006;
-    vec3 jitter = vec3(sin(uTime * .9 + aRand * 50.), cos(uTime * .7 + aRand * 40.), 0.) * wob;
-    vec3 p = mix(aAmb, aT0, f);
-    p = mix(p, aT1, e1) + scatter(aRand) * sin(e1 * 3.14159) * .5;
-    p = mix(p, aT2, e2) + scatter(aRand + 1.) * sin(e2 * 3.14159) * .5;
-    p = mix(mix(p, aAmb, uDirect), home, e3) + (scatter(aRand + 2.) + vec3(0., 0., .6)) * sin(e3 * 3.14159) * .9;
-    p += jitter * (1. - e3);
+    // --- WELCOME. forms out of the dust (uForm runs 0 -> 1 on load) ---
+    float f = ease(clamp((uForm - (aKey * .42 + aRand * .12)) / .46, 0., 1.));
+    vec3 p = mix(mix(aT0, aAmb, uAmp), aT0, f);
+    // --- chapter changes, driven by the scroll position (uStage 0 -> 2) ---
+    float e1 = seg(uStage, 0., .32), e2 = seg(uStage, 1., .32);
+    p = mix(p, aT1, e1) + scatter(aRand) * sin(e1 * PI) * .5 * uAmp;
+    p = mix(p, aT2, e2) + scatter(aRand + 1.) * sin(e2 * PI) * .5 * uAmp;
+    p = mix(p, aAmb, uDirect);
+    p += vec3(sin(uTime * .9 + aRand * 50.), cos(uTime * .7 + aRand * 40.), 0.) * .006 * uBreath;
+
+    // --- the assembly (uStage 2 -> 3), in two beats ---
+    // 1. the words break apart and gather into a ring around where he will stand, each dot at the angle of its destination;
+    vec2 d = position.xy - uRingC;
+    float rad = clamp(length(d / uRingR), 0., 1.);
+    float ea = ease(clamp((uStage - 2. - aKey * .12 - aRand * .1) / .36, 0., 1.));
+    // 2. the ring closes in: the outline first, the face last.
+    float eb = ease(clamp((uStage - 2.4 - (1. - rad) * .3 - aRand * .1) / .2, 0., 1.));
+    float ang = atan(d.y, d.x) + ea * (1. - eb) * .5 * uAmp;                  // the ring turns slowly while it waits
+    vec3 ring = vec3(uRingC + vec2(cos(ang), sin(ang)) * uRingR * (1. + (r2 - .5) * .1), (hash(aRand * 5.3) - .5) * .5);
+    ring = mix(home + (scatter(aRand + 3.) - vec3(.5, .5, .5)) * .3, ring, uAmp);
+    p = mix(p, ring, ea);
+    p = mix(p, home, eb) + vec3(0., 0., .7) * sin(eb * PI) * uAmp;           // they arc toward the viewer as they land
 
     vec4 mv = modelViewMatrix * vec4(p, 1.);
     gl_Position = projectionMatrix * mv;
 
-    // --- light ---
+    // --- light: the visitor's light, a soft key, a rim ---
     vec3 toL = uLight - p;
-    float near = 1. / (1. + dot(toL, toL) * .9);
-    // Text faces the camera; the bust uses its own normals.
-    float on = mix(mix(mix(aOn.x * f, aOn.y, e1), aOn.z, e2) * (1. - uDirect), 1., e3);
-    float bt = (.16 + on * .78) * (1. + near * 1.6);
+    float near = 1. / (1. + dot(toL, toL) * 1.5);
+    float on = mix(mix(mix(aOn.x * f, aOn.y, e1), aOn.z, e2) * (1. - uDirect), 1., ea);
+    float bt = (.16 + on * .78) * (1. + near * 2.2);
     float key = max(dot(n, normalize(vec3(-.5, .6, .7))), 0.);
     float facing = (viewMatrix * vec4(n, 0.)).z;
     float rim = pow(1. - abs(facing), 3.);
     float lit = max(dot(n, normalize(toL)), 0.) * near;
-    float bb = (.14 + key * key * .72 + lit * 2.1 + rim * .26) * 1.3;
+    float bb = (.12 + key * key * .66 + lit * 3. + rim * .26) * 1.3;
     bb *= mix(.18, 1., smoothstep(-.25, .3, facing));
     float ridge = aShade.x, open = aShade.y;
     bb *= (.3 + .7 * open * open) * (1. + ridge * .45);
-    bb *= aPart == 1. ? .82 : aPart == 2. ? .78 : aPart == 3. ? 1.2 : 1.;
+    // hair, white T-shirt, its neckline, stubble (fine and a little dimmer), the dark blazer
+    bb *= aPart == 1. ? .82 : aPart == 2. ? .95 : aPart == 3. ? 1.2 : aPart == 5. ? .92 : aPart == 6. ? .62 : aPart == 4. ? 1.15 : 1.;
     float band = home.y - home.x * .5 - uShine;                              // one sweep of light once he has formed
     bb += exp(-band * band * 6.) * .9;
-    float b = mix(bt * (.72 + r2 * .5), bb * (.86 + r2 * .28), e3);
-    b *= 1. + sin(e1 * 3.14159) * .35 + sin(e2 * 3.14159) * .35 + sin(e3 * 3.14159) * .4 + sin(f * 3.14159) * .6;
+    float b = mix(bt * (.72 + r2 * .5), bb * (.86 + r2 * .28), eb);
+    b *= 1. + (sin(e1 * PI) * .35 + sin(e2 * PI) * .35 + sin(ea * PI) * .3 + sin(eb * PI) * .6 + sin(f * PI) * .6) * uAmp;
     vB = b * uGain;
-    vTint = clamp(near * 1.4, 0., 1.);
+    vTint = clamp(near * 1.6, 0., 1.);
     // The bust's bottom edge falls away softly instead of being cut by the frame.
-    vA = mix(1., smoothstep(uFadeY, uFadeY + .7, p.y), e3);
-    float size = uSize * mix((.45 + r2 * r2 * 1.25) * (.85 + on * .3), (.62 + r2 * r2 * .7) * (aPart == 1. ? .9 : 1.), e3);
+    vA = mix(1., smoothstep(uFadeY, uFadeY + .7, p.y), eb);
+    float size = uSize * mix((.45 + r2 * r2 * 1.25) * (.85 + on * .3), (.62 + r2 * r2 * .7) * (aPart == 1. ? .9 : aPart == 5. ? .82 : 1.), eb);
     gl_PointSize = size / -mv.z;
   }
 `
@@ -197,8 +210,8 @@ export function Home({ lines, onProgress = () => {}, onFormed = () => {} }) {
   for (let i = 0; i < N; i++) { aRand.array[i] = Math.random(); aKey.array[i] = i / N; aShade.array[i * 2 + 1] = 1 }
 
   const U = {
-    uTime: { value: 0 }, uForm: { value: REDUCED ? 1 : 0 }, uStage: { value: 0 }, uSize: { value: 13 * dpr }, uShine: { value: 99 },
-    uDirect: { value: 0 }, uMotion: { value: REDUCED ? 0 : 1 }, uFadeY: { value: -1.35 }, uGain: { value: N < 20000 ? 1.25 : 1 }, uHead: { value: new THREE.Vector2() },
+    uTime: { value: 0 }, uForm: { value: 0 }, uStage: { value: 0 }, uSize: { value: 13 * dpr }, uShine: { value: 99 },
+    uDirect: { value: 0 }, uAmp: { value: REDUCED ? .25 : 1 }, uBreath: { value: REDUCED ? 0 : 1 }, uRingC: { value: new THREE.Vector2(0, .3) }, uRingR: { value: new THREE.Vector2(1.3, 1.55) }, uFadeY: { value: -1.35 }, uGain: { value: N < 20000 ? 1.25 : 1 }, uHead: { value: new THREE.Vector2() },
     uLight: { value: new THREE.Vector3(-1.4, 1.4, 1.6) }, uInk: { value: INK }, uTint: { value: VIOLET },
   }
   const pts = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
@@ -227,6 +240,8 @@ export function Home({ lines, onProgress = () => {}, onFormed = () => {} }) {
     target.set(0, portrait ? .25 - (halfH - 1.42) * .2 : .26, 0)
     camera.position.set(0, target.y, halfH / tn); camera.lookAt(target); camera.updateProjectionMatrix()
     U.uFadeY.value = portrait ? -1.3 : target.y - halfH - .15
+    // the ring the words gather into before he forms: just around him, never off screen
+    U.uRingC.value.set(0, target.y + .05); U.uRingR.value.set(Math.min(1.35, halfH * camera.aspect * .86), Math.min(1.5, halfH * .78))
     // a further camera draws smaller dots; keep them reading at the same weight, and a little heavier when there are fewer
     const sz = Math.pow(halfH / 1.42, .75) * (N < 20000 ? 1.2 : 1)
     U.uSize.value = 13 * dpr * sz; LU.uSize.value = 150 * dpr * sz; DU.uSize.value = 18 * dpr
@@ -276,15 +291,18 @@ export function Home({ lines, onProgress = () => {}, onFormed = () => {} }) {
   // ---------- pointer: a light that follows, a head that turns toward it ----------
   const pointer = new THREE.Vector2(), headV = new THREE.Vector2(), tmp = new THREE.Vector2()
   let lastMove = -1, touch = false
-  const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -1.3), want = new THREE.Vector3(-1.4, 1.4, 1.3)
+  // The light lives on a plane just in front of his face, exactly under the pointer (ray from the camera through it).
+  const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -.95), want = new THREE.Vector3(-1.4, 1.4, .95)
+  const REST = new THREE.Vector3(-1.5, 1.5, .95) // where the light waits under reduced motion
   const onMove = e => {
     pointer.set(e.clientX / w * 2 - 1, -(e.clientY / h) * 2 + 1)
     touch = e.pointerType === 'touch'; lastMove = performance.now()
   }
   const onLeave = () => { lastMove = -1 }
+  const onOut = e => { if (!e.relatedTarget) onLeave() } // the pointer left the window
 
   // ---------- state the intro drives ----------
-  let stageTarget = 0, stage = 0, formStart = 0, shineAt = 0, formed = false, rate = 5
+  let stageTarget = 0, stage = 0, formStart = 0, shineAt = 0, formed = false, tween = null
 
   const t0 = performance.now()
   let raf = 0, running = false, prev = t0, slow = 0, frames = 0
@@ -296,25 +314,33 @@ export function Home({ lines, onProgress = () => {}, onFormed = () => {} }) {
     if (++frames > 30 && frames < 150) { slow += dt > .028 ? 1 : 0; if (frames === 149 && slow > 60 && dpr > 1) { dpr = 1; renderer.setPixelRatio(1); frame() } }
     const k = r => 1 - Math.exp(-dt * r)
     U.uTime.value = REDUCED ? 0 : t
-    if (!REDUCED && formStart) U.uForm.value = Math.min(1, (now - formStart) / 2600)
+    if (formStart) U.uForm.value = Math.min(1, (now - formStart) / (REDUCED ? 1600 : 2600))
     // the bust can only be reached once it exists
-    const cap = bustReady ? 3 : Math.min(stageTarget, 2)
-    stage += (Math.min(stageTarget, cap) - stage) * (REDUCED ? 1 : k(rate))
-    if (Math.abs(stage - stageTarget) < .002) stage = Math.min(stageTarget, cap)
+    const cap = bustReady ? 3 : 2
+    if (tween) { // a timed assembly (skip, deep link, return visit): no scroll to drive it
+      if (bustReady) { const x = Math.min(1, (now - tween.t0) / tween.dur); stage = tween.from + (3 - tween.from) * (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2); if (x === 1) tween = null }
+      else tween.t0 = now
+    } else {
+      // scroll-driven: follow the scroll position with a short ease, so wheel steps do not stutter
+      const to = Math.min(stageTarget, cap)
+      stage += (to - stage) * k(6); if (Math.abs(stage - to) < .0015) stage = to
+    }
     U.uStage.value = stage
-    if (!formed && stage > 2.97) { formed = true; shineAt = now; onFormed() }
+    if (!formed && stage > 2.995) { formed = true; shineAt = now; onFormed() } else if (formed && stage < 2.9) formed = false
     if (shineAt && !REDUCED) { const s = (now - shineAt) / 2400; U.uShine.value = s > 1 ? 99 : 2.2 - (1 - (1 - s) ** 2) * 5.6; if (s > 1) shineAt = 0 }
     // light and head
     const idle = lastMove < 0 || (touch && now - lastMove > 1600)
-    if (idle) {
-      want.set(1.6 * Math.sin(.31 * t), .9 + .7 * Math.cos(.23 * t), 1.3)
+    if (idle && REDUCED) { want.copy(REST); headV.lerp(tmp.set(0, 0), k(2)) }
+    else if (idle) {
+      // nobody at the controls: the light wanders and he glances around, slowly
+      want.set(1.6 * Math.sin(.31 * t), .9 + .7 * Math.cos(.23 * t), .95)
       headV.lerp(tmp.set(.16 * Math.sin(.21 * t) + .05 * Math.sin(.53 * t), .05 * Math.cos(.17 * t)), k(1.2))
     } else {
       ray.setFromCamera(pointer, camera); ray.ray.intersectPlane(plane, want)
-      headV.lerp(tmp.set(.55 * pointer.x, .2 * pointer.y), k(2.6))
+      // turn toward the pointer: left/right is yaw, up/down is pitch; smoothed, never snapped
+      headV.lerp(tmp.set(.62 * pointer.x * (REDUCED ? .6 : 1), .28 * pointer.y * (REDUCED ? .6 : 1)), k(2.6))
     }
-    if (REDUCED) headV.set(0, 0)
-    U.uLight.value.lerp(want, k(REDUCED ? 60 : 4.5)); light.position.copy(U.uLight.value)
+    U.uLight.value.lerp(want, k(6)); light.position.copy(U.uLight.value)
     U.uHead.value.set(headV.x, -headV.y)
     LU.uOn.value += ((idle && stage < 2.5 ? .55 : 1) * Math.min(1, U.uForm.value * 1.5) - LU.uOn.value) * k(3)
     DU.uOn.value += (1 - DU.uOn.value) * k(.6)
@@ -323,6 +349,8 @@ export function Home({ lines, onProgress = () => {}, onFormed = () => {} }) {
 
   const ro = new ResizeObserver(() => { const pw = w; frame(); if (Math.abs(w - pw) > 1 && !formed) { layoutAmbient(); layoutText() } })
   frame(); layoutAmbient(); layoutText()
+  // ?debug exposes read-only state for the browser tests
+  if (/[?&]debug\b/.test(location.search)) window.__home = { get stage() { return stage }, get form() { return U.uForm.value }, get head() { return [headV.x, headV.y] }, get light() { return U.uLight.value.toArray() }, get pointer() { return pointer.toArray() } }
 
   return {
     ready,
@@ -334,20 +362,22 @@ export function Home({ lines, onProgress = () => {}, onFormed = () => {} }) {
     beginWelcome() { if (!formStart) formStart = performance.now() },
     // straight to the bust, assembling out of the dust (deep links, skip, the intro already seen)
     // Mid-intro (skip) the words fast-forward through the remaining chapters into him instead of vanishing.
-    assemble(instant = false) {
+    assemble() {
       if (!formed && !formStart) { U.uDirect.value = 1; U.uForm.value = 1; formStart = 1 }
-      rate = 1.8; stageTarget = 3; if (instant) stage = bustReady ? 3 : 2
+      stageTarget = 3
+      if (stage < 2.995) tween = { from: stage, t0: performance.now(), dur: (REDUCED ? 1800 : 3400) * Math.max(.5, (3 - stage) / 3) }
     },
+    get stage() { return stage },
     // replay: back to the dust, ready for WELCOME
-    reset() { stage = stageTarget = 0; formStart = 0; U.uForm.value = REDUCED ? 1 : 0; U.uDirect.value = 0; formed = false; rate = 5; U.uStage.value = 0; frame(); layoutAmbient(); layoutText() },
+    reset() { stage = stageTarget = 0; formStart = 0; tween = null; U.uForm.value = 0; U.uDirect.value = 0; formed = false; U.uStage.value = 0; frame(); layoutAmbient(); layoutText() },
     start() {
       if (running) return; running = true
-      addEventListener('pointermove', onMove); addEventListener('pointerdown', onMove); document.documentElement.addEventListener('pointerleave', onLeave)
+      addEventListener('pointermove', onMove); addEventListener('pointerdown', onMove); document.addEventListener('mouseout', onOut)
       ro.observe(host); prev = performance.now(); raf = requestAnimationFrame(loop)
     },
     stop() {
       running = false; cancelAnimationFrame(raf); ro.disconnect()
-      removeEventListener('pointermove', onMove); removeEventListener('pointerdown', onMove); document.documentElement.removeEventListener('pointerleave', onLeave)
+      removeEventListener('pointermove', onMove); removeEventListener('pointerdown', onMove); document.removeEventListener('mouseout', onOut)
     },
   }
 }
