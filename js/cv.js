@@ -68,11 +68,11 @@ export function renderProfile() {
     <div class="intro">${P.intro.map(p => `<p>${esc(p)}</p>`).join('')}</div>
     <div class="cta"><button class="btn primary" type="button" data-open="cv">View CV</button>
       ${downloadMenuHTML('dl-profile')}</div>
-    <section><h3>Experience</h3>${EXPERIENCE.map(x => entry(x.period, `${x.title} · ${x.kind}`, x.org, x.points)).join('')}</section>
-    <section><h3>Education</h3>${EDUCATION.map(e => entry(e.period, e.title, `${e.org} · ${e.level}`, null) + `<ul class="chips" style="margin:-6px 0 8px">${e.areas.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`).join('')}</section>
-    <section><h3>Technical skills</h3><p class="legend">${legend}</p><div class="sk">${skills}</div></section>
+    <section id="pr-experience"><h3>Experience</h3>${EXPERIENCE.map(x => entry(x.period, `${x.title} · ${x.kind}`, x.org, x.points)).join('')}</section>
+    <section id="pr-education"><h3>Education</h3>${EDUCATION.map(e => entry(e.period, e.title, `${e.org} · ${e.level}`, null) + `<ul class="chips" style="margin:-6px 0 8px">${e.areas.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`).join('')}</section>
+    <section id="pr-skills"><h3>Technical skills</h3><p class="legend">${legend}</p><div class="sk">${skills}</div></section>
     <section><h3>Selected projects</h3><ul class="projects">${PROJECTS.map(p => `<li><button type="button" data-project="${p.id}">${esc(p.title)}</button><span class="status ${STATUS[p.status].tone}">${esc(STATUS[p.status].label)}</span></li>`).join('')}</ul></section>
     ${certs.length ? `<section><h3>Certifications</h3>${list(certs.map(c => c.title))}</section>` : ''}
-    <section class="contact"><h3>Contact</h3><h2>${esc(CONTACT.headline)}</h2><p>${esc(CONTACT.text)}</p><ul>${links}</ul></section>
+    <section class="contact" id="pr-contact"><h3>Contact</h3><h2>${esc(CONTACT.headline)}</h2><p>${esc(CONTACT.text)}</p><ul>${links}</ul></section>
   </div>`
 }
