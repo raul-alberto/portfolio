@@ -4,6 +4,10 @@ Personal portfolio: https://raul-alberto.github.io/portfolio/
 
 Static site with no build step. Three.js 0.160.0 and GSAP 3.12.5 load from a CDN. All personal and project facts live in `js/content.js`.
 
+## Front page
+
+The bare URL opens a short scroll intro whose words are drawn in dots; the same dots then form a bust (`js/home.js`, `js/intro.js`). The bust is procedural, built from signed distance functions in `js/bust-model.js`; no 3D model is downloaded. A command line (`js/console.js`) accepts a fixed set of commands; type `help`, or press `/` on any page. Deep links such as `#projects` skip the intro.
+
 ## Run locally
 
 ES modules need a server:

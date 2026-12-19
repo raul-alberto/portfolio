@@ -22,13 +22,14 @@
 <a class="skip" href="#profile" data-open="profile">Skip to profile and CV</a>
 
 <nav class="nav" id="nav" aria-label="Main">
-  <a class="logo" href="#gallery" data-route="gallery" aria-label="Raul Alberto, go to Gallery">Raul Alberto</a>
+  <a class="logo" href="#home" data-route="home" aria-label="Raul Alberto, go to Home">Raul Alberto</a>
   <span class="sep" aria-hidden="true"></span>
   <a class="pill" href="#gallery" data-route="gallery"><span class="lab">Gallery</span><span class="num">01</span></a>
   <a class="pill" href="#projects" data-route="projects"><span class="lab">Projects</span><span class="num">02</span></a>
   <a class="pill" href="#about" data-route="about"><span class="lab">About</span><span class="num">03</span></a>
   <span class="sep" aria-hidden="true"></span>
   <button class="dot" id="dot" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i></button>
+<button class="cmd-btn" id="cmdBtn" type="button" aria-label="Command line (press /)" aria-expanded="false" aria-controls="cmd"><span aria-hidden="true">›_</span></button>
 </nav>
 <div class="menu" id="menu" role="menu" aria-label="Shortcuts" hidden>
   <p data-bind="availability"></p>
@@ -39,6 +40,17 @@
 <div class="p-cursor" id="pCur" aria-hidden="true">View</div>
 
 <main>
+<!-- 0. HOME: the portrait in dots, and the command line -->
+<section class="view" id="view-home" aria-labelledby="h-name">
+<div class="cv" id="h-cv"></div>
+<div class="h-id">
+<h1 class="h-name" id="h-name">Raul Alberto</h1>
+<p class="h-role">IT Systems &amp; Software Development</p>
+<p class="h-loc">São Miguel, Azores</p>
+</div>
+<p class="h-nogl">This browser could not start WebGL, so the portrait is not shown. Everything else works: type <kbd>help</kbd> below, or use the dock.</p>
+</section>
+
 <!-- 1. GALLERY -->
 <section class="view" id="view-gallery" aria-label="Gallery: projects and interests">
   <h1 class="sr-only">Raul Alberto — IT Systems &amp; Software Development</h1>
@@ -76,6 +88,35 @@
   <div class="a-scroll" id="a-hint" aria-hidden="true">Scroll <span>→</span></div>
 </section>
 </main>
+
+<!-- the intro: a tall scrolling layer; its scroll position drives the dots on the home view -->
+<div class="intro" id="intro" tabindex="-1" role="region" aria-label="Introduction" hidden>
+<div class="intro-track">
+<section class="intro-ch"><h2 class="sr-only">Welcome.</h2></section>
+<section class="intro-ch"><h2 class="sr-only">Raul Alberto</h2></section>
+<section class="intro-ch"><h2 class="sr-only">Always building.</h2></section>
+<section class="intro-ch" aria-hidden="true"></section>
+</div>
+<p class="intro-cap" data-cap="1"></p>
+<p class="intro-cap" data-cap="2"></p>
+<button class="intro-skip btn" type="button">Skip intro <kbd>Esc</kbd></button>
+<p class="intro-count" aria-hidden="true"><b>01</b> / 03</p>
+<p class="intro-hint" aria-hidden="true">Scroll</p>
+<p class="intro-status" role="status" hidden></p>
+</div>
+
+<!-- command line -->
+<div class="cmd" id="cmd" data-mode="hidden">
+<div class="cmd-out" id="cmd-out" role="log" aria-live="polite" aria-label="Command output"></div>
+<form class="cmd-form" id="cmd-form" autocomplete="off" role="search" aria-label="Command line">
+<p class="cmd-hint">Type <button type="button" class="cmd-k" data-cmd="help">help</button> to explore</p>
+<div class="cmd-row">
+<span class="cmd-ps" aria-hidden="true">›</span>
+<input class="cmd-in" id="cmd-in" type="text" name="command" aria-label="Command. Type help for the list." maxlength="64" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+<span class="cmd-caret" aria-hidden="true"></span>
+</div>
+</form>
+</div>
 
 <!-- project detail -->
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
