@@ -1,6 +1,12 @@
 import { STATUS } from './content.js'
 
-export const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
+// The system setting decides, unless the visitor chose otherwise here (the `motion` command or the intro's button).
+export const PREFERS_REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
+const MOTION = (() => { try { return localStorage.getItem('motion') } catch { return null } })()
+export const REDUCED = MOTION === 'full' ? false : MOTION === 'reduced' ? true : PREFERS_REDUCED
+document.documentElement.classList.toggle('motion-full', MOTION === 'full')
+document.documentElement.classList.toggle('motion-reduced', MOTION === 'reduced')
+export function setMotion(v) { try { v ? localStorage.setItem('motion', v) : localStorage.removeItem('motion') } catch {} location.reload() }
 export const COARSE = matchMedia('(pointer: coarse)').matches
 export const EXPO = 'expo.out'
 export const gsap = () => window.gsap

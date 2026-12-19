@@ -24,12 +24,15 @@ const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a)
 const lerp = (a, b, t) => a + (b - a) * t
 
 // ---------- anatomy ----------
-const CR = { x: 0, y: .226, z: -.018 }           // cranium centre
-const CRR = { x: .077, y: .088, z: .099 }         // cranium radii
+// Proportions fitted to a frontal reference photo of Raul (kept private, never shipped): measured in photo pixels, scaled by
+// the distance between the pupils (62 mm), and matched through a perspective render at the photo's estimated camera distance.
+// Depth (profile, back of the head) cannot be seen in one frontal photo; it follows average adult proportions.
+const CR = { x: 0, y: .212, z: -.016 }           // cranium centre
+const CRR = { x: .075, y: .082, z: .097 }         // cranium radii
 
 // Height of the hairline around the head, by angle from the front (0) to the back (PI).
-// A straight masculine front line, slightly receded temples, short sideburns, hair kept above the ear, a low nape.
-const HL = [[0, .257], [.45, .259], [.78, .266], [1.0, .222], [1.18, .176], [1.32, .172], [1.42, .203], [1.72, .207], [2.05, .16], [2.5, .125], [Math.PI, .118]]
+// A full fringe that covers the top of the forehead, hair down over the temples and the top of the ears, a low nape.
+const HL = [[0, .243], [.3, .244], [.55, .236], [.8, .208], [1.0, .19], [1.15, .174], [1.5, .17], [1.75, .176], [2.1, .15], [2.6, .122], [Math.PI, .108]]
 function hairline(th) {
   const a = Math.abs(th)
   for (let i = 1; i < HL.length; i++) if (a <= HL[i][0]) { const [a0, y0] = HL[i - 1], [a1, y1] = HL[i]; const t = (a - a0) / (a1 - a0); return lerp(y0, y1, t * t * (3 - 2 * t)) }
@@ -39,70 +42,91 @@ function hairline(th) {
 function skin(x, y, z) {
   const ax = Math.abs(x) // the face is symmetric; mirror once
   let d = ell(x - CR.x, y - CR.y, z - CR.z, CRR.x, CRR.y, CRR.z)
-  d = smin(d, ell(x, y - .150, z - .016, .064, .079, .073), .03)                      // mid and lower face
-  d = smin(d, cap(ax, y, z, .053, .123, -.014, .022, .084, .05, .015), .022)          // jaw line, a clear angle below the ear
-  d = smin(d, ell(x, y - .087, z - .057, .027, .02, .019), .016)                      // chin
-  d = smin(d, ell(x, y - .207, z - .066, .056, .012, .015), .016)                     // brow ridge
-  d = smin(d, ell(ax - .047, y - .168, z - .051, .022, .013, .02), .014)               // cheekbones
-  d = smax(d, -sph(ax, y, z, .031, .19, .079, .014), .01)                          // eye sockets
-  d = smin(d, sph(ax, y, z, .031, .19, .06, .0115), .006)                          // eyes
-  d = smin(d, cap(x, y, z, 0, .19, .08, 0, .151, .099, .0095), .012)                 // nose bridge
-  d = smin(d, sph(x, y, z, 0, .146, .097, .0115), .01)                                 // nose tip
-  d = smin(d, sph(ax, y, z, .0135, .141, .086, .008), .008)                          // nostril wings
-  d = smin(d, cap(ax, y, z, .02, .12, .083, 0, .122, .087, .0052), .008)            // upper lip
-  d = smin(d, cap(ax, y, z, .016, .108, .081, 0, .107, .085, .0058), .008)            // lower lip
-  d = smax(d, -cap(ax, y, z, .021, .1146, .089, 0, .1146, .093, .0018), .0025)        // mouth line
-  // ears: tilted back a little, with the bowl pressed in
-  const ey = y - .17, ez = z + .012, c = Math.cos(-.16), s = Math.sin(-.16), ry = ey * c - ez * s, rz = ey * s + ez * c
-  const ex = ax - .073 + rz * .4
-  let ear = ell(ex, ry, rz, .008, .03, .018)
-  ear = smax(ear, -ell(ex - .006, ry + .002, rz - .002, .005, .02, .011), .004)
+  d = smin(d, ell(x, y - .150, z - .016, .061, .08, .072), .03)                       // mid and lower face: a long oval
+  d = smin(d, cap(ax, y, z, .05, .128, -.012, .02, .083, .047, .013), .02)            // jaw line: narrow, tapering to the chin
+  d = smin(d, ell(x, y - .084, z - .056, .022, .019, .018), .016)                     // chin
+  d = smin(d, ell(x, y - .205, z - .066, .056, .012, .015), .016)                     // brow ridge
+  d = smin(d, ell(ax - .045, y - .166, z - .05, .021, .013, .02), .014)               // cheekbones
+  d = smax(d, -sph(ax, y, z, .031, .19, .08, .0125), .01)                          // eye sockets
+  d = smin(d, sph(ax, y, z, .031, .19, .062, .0115), .006)                          // eyes
+  d = smin(d, cap(x, y, z, 0, .19, .08, 0, .162, .098, .009), .012)                  // nose bridge: long and straight
+  d = smin(d, sph(x, y, z, 0, .156, .096, .011), .01)                                  // nose tip
+  d = smin(d, sph(ax, y, z, .0135, .1505, .085, .0078), .008)                        // nostril wings
+  d = smin(d, cap(ax, y, z, .022, .1265, .081, 0, .128, .085, .0044), .009)          // upper lip
+  d = smin(d, cap(ax, y, z, .018, .1145, .079, 0, .1135, .083, .005), .009)           // lower lip
+  d = smax(d, -cap(ax, y, z, .025, .1205, .087, 0, .1205, .091, .0016), .0025)        // mouth line, a little wider
+  // ears: tilted back a little, with the bowl pressed in; their tops sit under the hair
+  const ey = y - .155, ez = z + .012, c = Math.cos(-.16), s = Math.sin(-.16), ry = ey * c - ez * s, rz = ey * s + ez * c
+  const ex = ax - .072 + rz * .4
+  let ear = ell(ex, ry, rz, .008, .028, .017)
+  ear = smax(ear, -ell(ex - .006, ry + .002, rz - .002, .005, .019, .01), .004)
   d = smin(d, ear, .008)
   // neck, with the larynx
-  d = smin(d, cap(x, y, z, 0, -.06, -.014, 0, .15, -.03, .056), .03)
-  d = smin(d, sph(x, y, z, 0, .095, .036, .011), .012)
+  d = smin(d, cap(x, y, z, 0, -.06, -.014, 0, .15, -.03, .05), .03)
+  d = smin(d, sph(x, y, z, 0, .09, .036, .011), .012)
   return d
 }
 
 function hair(x, y, z) {
   const th = Math.atan2(x, z - CR.z)
-  const top = sstep(.21, .30, y)
-  // A short textured crop: thin at the sides, fuller on top, a fringe pushed up and slightly to his left.
-  let t = .0035 + .010 * top
-  t += .006 * Math.exp(-(((th - .18) / .7) ** 2)) * sstep(.23, .28, y) * sstep(CR.z, CR.z + .06, z)
+  const top = sstep(.2, .29, y), front = 1 - sstep(.5, .9, Math.abs(th))
+  // Medium length and full: thick on top, volume over the temples, a fringe swept toward his left (the viewer's right).
+  let t = .005 + .009 * top
+  t += .006 * sstep(.17, .2, y) * (1 - sstep(.27, .3, y)) * sstep(.5, 1.1, Math.abs(th))
+  t += .006 * Math.exp(-(((th - .15) / .6) ** 2)) * sstep(.235, .26, y) * (1 - sstep(.29, .31, y))
+  t -= .004 * Math.exp(-(((x + .03) / .007) ** 2)) * sstep(.25, .29, y) * sstep(-.02, .04, z)   // the parting
   const d = ell(x - CR.x, y - CR.y, z - CR.z, CRR.x, CRR.y, CRR.z) - t
-  return smax(d, hairline(th) - y, .006)
+  const hl = hairline(th) - .005 * sstep(-.3, .5, th) * front                                  // the fringe dips to one side
+  return smax(d, hl - y, .006)
 }
 
-function shirt(x, y, z) {
-  const ax = Math.abs(x)
+// A crew-neck T-shirt (the torso surface) under an open blazer.
+function tee(x, y, z) {
+  const ax = Math.abs(x); y -= .035                                                    // a shorter neck: the chest rises, the shoulders stay
   let d = rbox(x, y + .255, z + .012, .15, .2, .082, .07)                               // ribcage: a broad, flat front
-  d = smin(d, ell(x, y + .085, z + .03, .12, .07, .07), .06)                              // upper back and collarbones
-  d = smin(d, cap(ax, y, z, .03, .027, -.028, .155, -.042, -.022, .04), .05)            // trapezius, sloping down from the neck
-  d = smin(d, sph(ax, y, z, .175, -.085, -.012, .05), .05)                              // deltoids
-  d = smin(d, cap(ax, y, z, .19, -.09, -.012, .205, -.46, -.026, .046), .02)            // upper arms
+  d = smin(d, ell(x, y + .07, z + .03, .12, .07, .07), .06)                              // upper back and collarbones
+  d = smin(d, cap(ax, y, z, .03, -.01, -.028, .155, -.09, -.022, .04), .05)            // trapezius, sloping down from the neck
+  d = smin(d, sph(ax, y, z, .175, -.12, -.012, .05), .05)                              // deltoids
+  d = smin(d, cap(ax, y, z, .19, -.125, -.012, .205, -.495, -.026, .046), .02)             // upper arms
   d -= .004                                                                            // the fabric sits off the body
   d += .0012 * Math.sin(x * 55 + y * 38) * sstep(-.1, -.34, y)                         // a soft drape low on the chest
   return d
+}
+function blazer(x, y, z, t) {
+  const ax = Math.abs(x)
+  let d = t - .009                                                                     // a layer over the T-shirt
+  const vh = lerp(0, .046, sstep(-.24, .03, y))                                        // the open front, a long V to the button
+  d = smax(d, Math.min(vh - ax, z), .004)
+  const lapel = sstep(0, .004, ax - vh) * (1 - sstep(.034, .044, ax - vh)) * sstep(-.24, -.18, y) * (1 - sstep(.02, .05, y)) * sstep(0, .02, z)
+  d -= .004 * lapel                                                                    // the lapels stand off the chest
+  // the collar: a band around the back and sides of the neck, rising toward the back
+  const r = Math.hypot(x, z + .02), collar = Math.max(Math.abs(r - .061) - .005, y - lerp(.03, .078, sstep(.03, -.05, z)), -.01 - y, z - .02)
+  return smin(d, collar, .01)
 }
 
 /** Distance to the whole bust. */
 export function sdf(x, y, z) {
   let d = skin(x, y, z)
   if (y > .1) d = Math.min(d, hair(x, y, z))
-  if (y < .12) d = Math.min(d, shirt(x, y, z))
+  if (y < .12) { const t = tee(x, y, z); d = Math.min(d, t, blazer(x, y, z, t)) }
   return d
 }
 
-/** Which part a surface point belongs to: 0 skin, 1 hair, 2 shirt, 3 neckline, 4 eyebrows. */
+/** Which part a surface point belongs to: 0 skin, 1 hair, 2 T-shirt, 3 neckline, 4 eyebrows, 5 stubble, 6 blazer. */
 export function partAt(x, y, z) {
-  const k = skin(x, y, z), h = y > .1 ? hair(x, y, z) : 9, s = y < .12 ? shirt(x, y, z) : 9
-  const m = Math.min(k, h, s)
+  const k = skin(x, y, z), h = y > .1 ? hair(x, y, z) : 9, t = y < .12 ? tee(x, y, z) : 9, j = y < .12 ? blazer(x, y, z, t) : 9
+  const m = Math.min(k, h, t, j)
   if (m === h) return 1
-  if (m === s) return k < .012 ? 3 : 2 // the crew neckline: shirt right where it meets the neck
-  // eyebrows: a band above each socket, thicker toward the nose
-  const ax = Math.abs(x), by = .2095 + .006 * Math.sin((ax - .012) / .045 * Math.PI) - .003 * (ax > .05 ? 1 : 0)
-  if (ax > .01 && ax < .058 && z > .06 && Math.abs(y - by) < .0042 + .0018 * (1 - ax / .058)) return 4
+  if (m === j) return 6
+  if (m === t) return k < .012 ? 3 : 2 // the crew neckline: T-shirt right where it meets the neck
+  const ax = Math.abs(x)
+  // eyebrows: dark, straight and full, a low arch toward the outer third
+  const by = .2095 + .005 * Math.sin((ax - .012) / .045 * Math.PI) - .002 * (ax > .05 ? 1 : 0)
+  if (ax > .012 && ax < .058 && z > .06 && Math.abs(y - by) < .0036 + .0014 * (1 - ax / .058)) return 4
+  // short stubble: chin, jaw and a light moustache; cheeks clear above a line from the mouth corners to the ears
+  const lips = ax < .03 && y > .105 && y < .134 && z > .07
+  const line = ax < .03 ? (z > .07 && ax < .028 ? .143 : .11) : .125 + (ax - .03) * .35
+  if (!lips && y < line && y > .052 && z > -.01) return 5
   return 0
 }
 
@@ -129,7 +153,9 @@ export function buildBust(count, seed = 7, onProgress = null) {
   const CAND = count * 3, cp = new Float32Array(CAND * 3), cn = new Float32Array(CAND * 3), cpart = new Uint8Array(CAND)
   let got = 0
   while (got < CAND) {
-    let x = lerp(BOX.x0, BOX.x1, R()), y = lerp(BOX.y0, BOX.y1, R()), z = lerp(BOX.z0, BOX.z1, R())
+    // nearly half the candidates come from around the head, where the likeness is; the rest from the whole bust
+    const head = R() < .45
+    let x = head ? lerp(-.11, .11, R()) : lerp(BOX.x0, BOX.x1, R()), y = head ? lerp(.05, BOX.y1, R()) : lerp(BOX.y0, BOX.y1, R()), z = lerp(BOX.z0, BOX.z1, R())
     let d = sdf(x, y, z)
     if (Math.abs(d) > .03) continue
     for (let i = 0; i < 4 && Math.abs(d) > 1e-5; i++) { normal(x, y, z, n); x -= n[0] * d; y -= n[1] * d; z -= n[2] * d; d = sdf(x, y, z) }
@@ -151,20 +177,24 @@ export function buildBust(count, seed = 7, onProgress = null) {
   // Detail areas get a higher share: the face, the hair and the eyebrows carry the likeness.
   const weight = i => {
     const y = cp[i * 3 + 1], z = cp[i * 3 + 2], p = cpart[i]
-    if (p === 4) return 1.7
-    if (p === 1) return 1.4
+    if (p === 4) return 2.4
+    if (p === 1) return 1.1
     if (p === 3) return 1.8
     if (p === 0 && y > .07 && z > .02) return 2.6
-    if (p === 2) return .5
+    if (p === 5) return 2.6
+    if (p === 6) return .3
+    if (p === 2) return .9
     return 1
   }
   const order = Array.from({ length: CAND }, (_, i) => i)
   for (let i = CAND - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] }
+  // parts weighted under 1 are thinned per point, so large low-detail areas (the blazer) cannot crowd out the face
+  const thin = new Float32Array(CAND).map(() => R())
   const per = new Map(), keep = []
   let cap0 = 1
   for (;; cap0++) {
     per.clear(); keep.length = 0
-    for (const i of order) { const c = cell[i], lim = Math.round(cap0 * weight(i)) || 1, u = per.get(c) || 0; if (u < lim) { per.set(c, u + 1); keep.push(i) } }
+    for (const i of order) { const w = weight(i); if (w < 1 && thin[i] > w) continue; const c = cell[i], lim = Math.max(1, Math.round(cap0 * w)), u = per.get(c) || 0; if (u < lim) { per.set(c, u + 1); keep.push(i) } }
     if (keep.length >= count || cap0 > 40) break
   }
   keep.length = Math.min(keep.length, count)
@@ -193,6 +223,12 @@ export function buildBust(count, seed = 7, onProgress = null) {
     const fl = len3(fx, fy, fz) || 1, t = (R() - .5) * .011, lift = Math.pow(R(), 6) * .006
     pos[d * 3] = x + fx / fl * t + nx * lift; pos[d * 3 + 1] = y + fy / fl * t + ny * lift; pos[d * 3 + 2] = z + fz / fl * t + nz * lift
     shade[d * 2] = Math.max(shade[d * 2], .15 + lift * 90)
+  }
+  for (let d = 0; d < N; d++) {
+    if (part[d] !== 5) continue
+    const lift = R() * .0012
+    for (let k = 0; k < 3; k++) pos[d * 3 + k] += nor[d * 3 + k] * lift
+    shade[d * 2] = Math.max(shade[d * 2], .1)
   }
   return { pos, nor, shade, part, rand, count: N }
 }
