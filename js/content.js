@@ -273,6 +273,8 @@ export const EXPERIENCE = [
     period: 'January 2027 – Present',
     points: [
       'On-site technical support, hardware diagnostics, custom PC assembly, and component troubleshooting.',
+      'Operating system deployment (Windows 10/11), driver configuration, preventive maintenance, and thermal servicing.',
+      'Customer technical assistance and peripheral/hardware product advising in a retail and workshop environment.',
     ],
   },
   {
