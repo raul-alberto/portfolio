@@ -4,7 +4,6 @@ import { Projects } from './projects.js'
 import { About } from './about.js'
 import { Home } from './home.js'
 import { Intro } from './intro.js'
-import { Console } from './console.js'
 import { PROFILE } from './content.js'
 import { setMenu, openProfile } from './ui.js'
 import { EXPO, gsap, fontsReady } from './util.js'
@@ -27,7 +26,7 @@ homeEl.querySelector('.h-role').textContent = PROFILE.role
 homeEl.querySelector('.h-loc').textContent = PROFILE.location.replace(/, Portugal$/, '')
 let intro = null, introPending = false
 const introActive = () => !!intro?.active
-// Home without WebGL keeps its name, links and command line; only the portrait is missing.
+// Home without WebGL keeps its name and links; only the portrait is missing.
 function makeHome() {
   try { return Home({ lines: CHAPTERS }) } catch (err) {
     console.warn('Home: WebGL unavailable, showing the page without the portrait.', err)
@@ -38,8 +37,7 @@ const formed = () => homeEl.classList.add('formed')
 function playIntro() {
   const h = VIEWS.home.inst
   G.killTweensOf(nav); nav.classList.remove('on'); G.set(nav, { opacity: 0 }); homeEl.classList.remove('formed')
-  intro = Intro({ home: h, onDone: () => { showNav(); cmd.setView('home', false); h.ready.then(() => setTimeout(formed, 400)); if (matchMedia('(pointer: fine)').matches) cmd.focus() } })
-  cmd.setView('home', true)
+  intro = Intro({ home: h, onDone: () => { showNav(); h.ready.then(() => setTimeout(formed, 400)) } })
 }
 const VIEWS = {
   home: { el: homeEl, make: makeHome },
@@ -64,7 +62,6 @@ function go(name, instant = false) {
     next.el.classList.add('show'); next.inst.start()
     G.fromTo(next.el, { opacity: 0 }, { opacity: 1, duration: instant ? 0 : .5, ease: 'power2.out', onComplete: done })
     if (name !== 'gallery' && !introActive() && !introPending) showNav(instant)
-    cmd.setView(name, introActive() || introPending)
     // arriving home any way but the intro: the portrait assembles out of the dust
     if (name === 'home' && !introActive() && !introPending && !next.inst.noGL) { next.inst.assemble(); next.inst.ready.then(() => setTimeout(formed, 900)) }
   }
@@ -86,12 +83,6 @@ document.addEventListener('click', e => {
 })
 window.addEventListener('hashchange', () => go(location.hash.slice(1)))
 
-const cmd = Console({
-  go,
-  canReplay: () => !VIEWS.home.inst?.noGL,
-  replayIntro: () => { go('home'); const h = VIEWS.home.inst; if (h.noGL || introActive()) return; h.reset(); playIntro() },
-})
-
 fontsReady().then(() => {
   const start = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'home'
   let seen = false; try { seen = !!sessionStorage.getItem('intro-seen') } catch {}
@@ -100,6 +91,6 @@ fontsReady().then(() => {
   go(start, start !== 'gallery')
   const h = VIEWS.home.inst
   if (introPending && h && !h.noGL) playIntro()
-  else if (introPending) { introPending = false; showNav(true); cmd.setView('home', false) }
+  else if (introPending) { introPending = false; showNav(true) }
   introPending = false
 })
