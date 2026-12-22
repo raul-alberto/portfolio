@@ -6,7 +6,7 @@ Static site with no build step. Three.js 0.160.0 and GSAP 3.12.5 load from a CDN
 
 ## Front page
 
-The bare URL opens a short scroll intro whose words are drawn in dots; the same dots then form a bust (`js/home.js`, `js/intro.js`). The bust is procedural, built from signed distance functions in `js/bust-model.js`, with its proportions fitted to a frontal photo of me; no 3D model is downloaded and the photo is not part of the site. With reduced motion on, the same steps play shorter and gentler; the intro's "Play full animation" button or `motion full` switches to the full version. A command line (`js/console.js`) accepts a fixed set of commands; type `help`, or press `/` on any page. Deep links such as `#projects` skip the intro.
+The bare URL opens a short scroll intro whose words are drawn in dots; the same dots then form a bust (`js/home.js`, `js/intro.js`). The bust is procedural, built from signed distance functions in `js/bust-model.js`, with its proportions fitted to a frontal photo of me; no 3D model is downloaded and the photo is not part of the site. With reduced motion on, the same steps play shorter and gentler; the intro's "Play full animation" button switches to the full version. Deep links such as `#projects` skip the intro.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ GitHub Pages serves the `gh-pages` branch. It holds the same files as this branc
 
 ## CV downloads
 
-The "Download CV" menu reads `CV_DOWNLOADS` in `js/content.js`. To add the Canadian resume, save it as `cv/Raul-Resume-Canada.pdf`, set its `file`, run `python scripts/build-cv-zip.py`, then set `file` for "Download Both".
+The "Download CV" menu reads `CV_DOWNLOADS` in `js/content.js`. It offers the Portuguese CV (`cv/Raul-Alberto-CV-Portugal.pdf`), the Canadian resume (`cv/Raul-Resume-Canada.pdf`) and both in one ZIP. After replacing either PDF, run `python scripts/build-cv-zip.py` to rebuild the ZIP.
 
 ## PennyPath downloads
 

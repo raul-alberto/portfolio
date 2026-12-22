@@ -257,51 +257,10 @@ kbd{font-family:var(--mono);font-size:10px;line-height:1;color:var(--mute);borde
 @media (max-width:640px){.intro-motion{top:auto;right:auto;left:clamp(16px,3vw,32px);bottom:max(20px,env(safe-area-inset-bottom))}}
 .intro-status{position:fixed;left:0;right:0;bottom:96px;text-align:center;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 
-/* ---------- command line ---------- */
-.cmd{position:fixed;z-index:46;left:clamp(20px,5vw,72px);bottom:clamp(24px,6vh,56px);width:min(400px,calc(100vw - 40px));display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .45s var(--ease-out),transform .45s var(--ease-out),visibility 0s .45s}
-.cmd[data-mode=home],.cmd[data-mode=float]{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.cmd[data-mode=home]{transition-duration:.9s,.9s,0s;transition-delay:.5s,.5s,0s}
-@media (min-width:1101px){.cmd[data-mode=home]{left:auto;right:clamp(20px,5vw,72px)}}
-.cmd[data-mode=float]{left:0;right:0;margin:0 auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 58px);width:min(520px,calc(100vw - 24px))}
-.cmd-out{display:none;flex-direction:column;gap:14px;max-height:min(46vh,420px);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;border-radius:10px;background:rgba(17,17,19,.9);border:1px solid var(--line);font-size:13px;line-height:1.5;scrollbar-width:thin;scrollbar-color:#333 transparent}
-.cmd.has-out .cmd-out{display:flex}
-.cmd-entry{animation:cmdin .24s var(--ease-out)}
-@keyframes cmdin{from{opacity:0;transform:translateY(4px)}}
-.cmd-entry>*+*{margin-top:6px}
-.cmd-echo{font-family:var(--mono);font-size:12px;color:var(--mute)}
-.cmd-echo span{color:var(--violet)}
-.cmd-h{font-size:10px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
-.cmd-m{color:var(--mute)}
-.cmd-out a{text-decoration:underline;text-decoration-color:rgba(137,110,222,.7);text-underline-offset:3px}
-.cmd-out code{font-family:var(--mono);font-size:12px}
-.cmd-list,.cmd-links{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px}
-.cmd-list li,.cmd-links li{display:contents}
-.cmd-list button{font-family:var(--mono);font-size:12.5px;text-align:left;padding:1px 0}
-@media (hover:hover) and (pointer:fine){.cmd-list button:hover,.cmd-out a:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--violet);text-underline-offset:3px}}
-.cmd-list span,.cmd-links span{color:var(--mute)}
-.cmd-k{font-family:var(--mono);font-size:12px;line-height:1.4;padding:0 6px;border-radius:4px;background:var(--pill);color:var(--ink);transition:background .2s}
-@media (hover:hover) and (pointer:fine){.cmd-k:hover{background:var(--pill-h)}}
-.cmd-hint{font-size:12px;color:var(--mute)}
-.cmd-row{position:relative;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:10px;background:rgba(20,20,22,.82);border:1px solid rgba(255,255,255,.09);transition:border-color .2s}
-.cmd-row:focus-within{border-color:rgba(137,110,222,.65)}
-.cmd-ps{font-family:var(--mono);font-size:15px;color:var(--violet)}
-.cmd-in{flex:1;min-width:0;height:100%;background:none;border:0;outline:none;color:var(--ink);font:400 15px/1 var(--mono);caret-color:var(--violet)}
-.cmd-in:focus-visible{outline:none}
-.cmd-caret{position:absolute;left:36px;top:50%;width:8px;height:17px;margin-top:-8.5px;background:var(--ink);opacity:.75;animation:blink 1.1s steps(1) infinite;pointer-events:none}
-.cmd.typing .cmd-caret,.cmd-row:focus-within .cmd-caret{display:none}
-@keyframes blink{50%{opacity:0}}
-.cmd-btn{width:30px;height:30px;border-radius:5px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--mute);transition:background .3s,color .3s}
-@media (hover:hover) and (pointer:fine){.cmd-btn:hover{background:rgba(255,255,255,.06);color:var(--ink)}}
-.cmd-btn[aria-expanded=true]{background:rgba(255,255,255,.1);color:var(--ink)}
-@media (max-width:1100px){
-  .cmd[data-mode=home]{left:0;right:0;margin:0 auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 58px);width:min(520px,calc(100vw - 24px))}
-}
-@media (pointer:coarse){.cmd-in{font-size:16px}}
 @media (max-width:640px){
   .h-id{top:20px;left:20px}
   .h-name{font-size:26px}
   .h-role,.h-loc{font-size:12px}
-  .cmd-out{max-height:34vh}
   .intro-cap{top:calc(50% + 15vh)}
 }
 
