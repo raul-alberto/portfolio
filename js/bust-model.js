@@ -1,4 +1,4 @@
-// The male bust, built from signed distance functions rather than a downloaded mesh: no asset, no licence question,
+// A bald, faceless figure in a suit, built from signed distance functions rather than a downloaded mesh: no asset, no licence question,
 // and every proportion is a number that can be tuned. Units are metres; origin at the base of the neck, +y up, +z toward the viewer.
 // Pure functions only, so the same file runs in a Web Worker, in the page and in Node (for the preview renderer).
 
@@ -24,20 +24,9 @@ const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a)
 const lerp = (a, b, t) => a + (b - a) * t
 
 // ---------- anatomy ----------
-// Proportions fitted to a frontal reference photo of Raul (kept private, never shipped): measured in photo pixels, scaled by
-// the distance between the pupils (62 mm), and matched through a perspective render at the photo's estimated camera distance.
-// Depth (profile, back of the head) cannot be seen in one frontal photo; it follows average adult proportions.
+// Head proportions follow an adult male; the face is deliberately smooth, with no eyes, nose or mouth, and the head is bald.
 const CR = { x: 0, y: .212, z: -.016 }           // cranium centre
 const CRR = { x: .075, y: .082, z: .097 }         // cranium radii
-
-// Height of the hairline around the head, by angle from the front (0) to the back (PI).
-// A full fringe that covers the top of the forehead, hair down over the temples and the top of the ears, a low nape.
-const HL = [[0, .243], [.3, .244], [.55, .236], [.8, .208], [1.0, .19], [1.15, .174], [1.5, .17], [1.75, .176], [2.1, .15], [2.6, .122], [Math.PI, .108]]
-function hairline(th) {
-  const a = Math.abs(th)
-  for (let i = 1; i < HL.length; i++) if (a <= HL[i][0]) { const [a0, y0] = HL[i - 1], [a1, y1] = HL[i]; const t = (a - a0) / (a1 - a0); return lerp(y0, y1, t * t * (3 - 2 * t)) }
-  return HL[HL.length - 1][1]
-}
 
 function skin(x, y, z) {
   const ax = Math.abs(x) // the face is symmetric; mirror once
@@ -45,17 +34,7 @@ function skin(x, y, z) {
   d = smin(d, ell(x, y - .150, z - .016, .061, .08, .072), .03)                       // mid and lower face: a long oval
   d = smin(d, cap(ax, y, z, .05, .128, -.012, .02, .083, .047, .013), .02)            // jaw line: narrow, tapering to the chin
   d = smin(d, ell(x, y - .084, z - .056, .022, .019, .018), .016)                     // chin
-  d = smin(d, ell(x, y - .205, z - .066, .056, .012, .015), .016)                     // brow ridge
-  d = smin(d, ell(ax - .045, y - .166, z - .05, .021, .013, .02), .014)               // cheekbones
-  d = smax(d, -sph(ax, y, z, .031, .19, .08, .0125), .01)                          // eye sockets
-  d = smin(d, sph(ax, y, z, .031, .19, .062, .0115), .006)                          // eyes
-  d = smin(d, cap(x, y, z, 0, .19, .08, 0, .162, .098, .009), .012)                  // nose bridge: long and straight
-  d = smin(d, sph(x, y, z, 0, .156, .096, .011), .01)                                  // nose tip
-  d = smin(d, sph(ax, y, z, .0135, .1505, .085, .0078), .008)                        // nostril wings
-  d = smin(d, cap(ax, y, z, .022, .1265, .081, 0, .128, .085, .0044), .009)          // upper lip
-  d = smin(d, cap(ax, y, z, .018, .1145, .079, 0, .1135, .083, .005), .009)           // lower lip
-  d = smax(d, -cap(ax, y, z, .025, .1205, .087, 0, .1205, .091, .0016), .0025)        // mouth line, a little wider
-  // ears: tilted back a little, with the bowl pressed in; their tops sit under the hair
+  // ears: tilted back a little, with the bowl pressed in
   const ey = y - .155, ez = z + .012, c = Math.cos(-.16), s = Math.sin(-.16), ry = ey * c - ez * s, rz = ey * s + ez * c
   const ex = ax - .072 + rz * .4
   let ear = ell(ex, ry, rz, .008, .028, .017)
@@ -67,20 +46,7 @@ function skin(x, y, z) {
   return d
 }
 
-function hair(x, y, z) {
-  const th = Math.atan2(x, z - CR.z)
-  const top = sstep(.2, .29, y), front = 1 - sstep(.5, .9, Math.abs(th))
-  // Medium length and full: thick on top, volume over the temples, a fringe swept toward his left (the viewer's right).
-  let t = .005 + .009 * top
-  t += .006 * sstep(.17, .2, y) * (1 - sstep(.27, .3, y)) * sstep(.5, 1.1, Math.abs(th))
-  t += .006 * Math.exp(-(((th - .15) / .6) ** 2)) * sstep(.235, .26, y) * (1 - sstep(.29, .31, y))
-  t -= .004 * Math.exp(-(((x + .03) / .007) ** 2)) * sstep(.25, .29, y) * sstep(-.02, .04, z)   // the parting
-  const d = ell(x - CR.x, y - CR.y, z - CR.z, CRR.x, CRR.y, CRR.z) - t
-  const hl = hairline(th) - .005 * sstep(-.3, .5, th) * front                                  // the fringe dips to one side
-  return smax(d, hl - y, .006)
-}
-
-// A crew-neck T-shirt (the torso surface) under an open blazer.
+// A dress shirt (the torso surface) with a collar and tie, under an open suit jacket.
 function tee(x, y, z) {
   const ax = Math.abs(x); y -= .035                                                    // a shorter neck: the chest rises, the shoulders stay
   let d = rbox(x, y + .255, z + .012, .15, .2, .082, .07)                               // ribcage: a broad, flat front
@@ -94,7 +60,7 @@ function tee(x, y, z) {
 }
 function blazer(x, y, z, t) {
   const ax = Math.abs(x)
-  let d = t - .009                                                                     // a layer over the T-shirt
+  let d = t - .009                                                                     // a layer over the shirt
   const vh = lerp(0, .046, sstep(-.24, .03, y))                                        // the open front, a long V to the button
   d = smax(d, Math.min(vh - ax, z), .004)
   const lapel = sstep(0, .004, ax - vh) * (1 - sstep(.034, .044, ax - vh)) * sstep(-.24, -.18, y) * (1 - sstep(.02, .05, y)) * sstep(0, .02, z)
@@ -104,30 +70,32 @@ function blazer(x, y, z, t) {
   return smin(d, collar, .01)
 }
 
+// The shirt collar: a band standing up around the neck, open at the front, with two points turned down onto the chest.
+function collar(x, y, z) {
+  const ax = Math.abs(x), r = Math.hypot(x, z + .017)
+  let d = Math.max(Math.abs(r - .056) - .0035, y - .044, -.004 - y)
+  d = smax(d, -Math.max(lerp(.004, .013, sstep(.044, -.004, y)) - ax, .03 - z), .002)   // the gap where it closes over the knot
+  return smin(d, cap(ax, y, z, .009, .008, .05, .027, -.02, .064, .0045), .006)       // collar points
+}
+// The tie: a knot under the collar and a blade that lies on the shirt, widening down to a point and disappearing under the jacket.
+function tie(x, y, z, t) {
+  const ax = Math.abs(x), w = Math.min(lerp(.008, .02, sstep(-.01, -.17, y)), (y + .25) * .5)
+  const blade = smax(t - .0065, Math.max(ax - w, y + .004, -.25 - y), .002)
+  return smin(blade, ell(x, y - .01, z - .047, .011, .012, .009), .004)
+}
+
 /** Distance to the whole bust. */
 export function sdf(x, y, z) {
   let d = skin(x, y, z)
-  if (y > .1) d = Math.min(d, hair(x, y, z))
-  if (y < .12) { const t = tee(x, y, z); d = Math.min(d, t, blazer(x, y, z, t)) }
+  if (y < .12) { const t = tee(x, y, z); d = Math.min(d, t, blazer(x, y, z, t), collar(x, y, z), tie(x, y, z, t)) }
   return d
 }
 
-/** Which part a surface point belongs to: 0 skin, 1 hair, 2 T-shirt, 3 neckline, 4 eyebrows, 5 stubble, 6 blazer. */
+/** Which part a surface point belongs to: 0 skin, 1 tie, 2 shirt, 3 shirt collar, 6 jacket. */
 export function partAt(x, y, z) {
-  const k = skin(x, y, z), h = y > .1 ? hair(x, y, z) : 9, t = y < .12 ? tee(x, y, z) : 9, j = y < .12 ? blazer(x, y, z, t) : 9
-  const m = Math.min(k, h, t, j)
-  if (m === h) return 1
-  if (m === j) return 6
-  if (m === t) return k < .012 ? 3 : 2 // the crew neckline: T-shirt right where it meets the neck
-  const ax = Math.abs(x)
-  // eyebrows: dark, straight and full, a low arch toward the outer third
-  const by = .2095 + .005 * Math.sin((ax - .012) / .045 * Math.PI) - .002 * (ax > .05 ? 1 : 0)
-  if (ax > .012 && ax < .058 && z > .06 && Math.abs(y - by) < .0036 + .0014 * (1 - ax / .058)) return 4
-  // short stubble: chin, jaw and a light moustache; cheeks clear above a line from the mouth corners to the ears
-  const lips = ax < .03 && y > .105 && y < .134 && z > .07
-  const line = ax < .03 ? (z > .07 && ax < .028 ? .143 : .11) : .125 + (ax - .03) * .35
-  if (!lips && y < line && y > .052 && z > -.01) return 5
-  return 0
+  if (y >= .12) return 0
+  const t = tee(x, y, z), parts = [[skin(x, y, z), 0], [tie(x, y, z, t), 1], [t, 2], [collar(x, y, z), 3], [blazer(x, y, z, t), 6]]
+  return parts.reduce((a, b) => b[0] < a[0] ? b : a)[1]
 }
 
 function normal(x, y, z, out) {
@@ -153,7 +121,7 @@ export function buildBust(count, seed = 7, onProgress = null) {
   const CAND = count * 3, cp = new Float32Array(CAND * 3), cn = new Float32Array(CAND * 3), cpart = new Uint8Array(CAND)
   let got = 0
   while (got < CAND) {
-    // nearly half the candidates come from around the head, where the likeness is; the rest from the whole bust
+    // nearly half the candidates come from around the head; the rest from the whole bust
     const head = R() < .45
     let x = head ? lerp(-.11, .11, R()) : lerp(BOX.x0, BOX.x1, R()), y = head ? lerp(.05, BOX.y1, R()) : lerp(BOX.y0, BOX.y1, R()), z = lerp(BOX.z0, BOX.z1, R())
     let d = sdf(x, y, z)
@@ -174,14 +142,12 @@ export function buildBust(count, seed = 7, onProgress = null) {
     const k = (Math.floor(cp[i * 3] / VOX) + 512) * 1048576 + (Math.floor(cp[i * 3 + 1] / VOX) + 512) * 1024 + (Math.floor(cp[i * 3 + 2] / VOX) + 512)
     let id = cells.get(k); if (id === undefined) { id = cells.size; cells.set(k, id) } cell[i] = id
   }
-  // Detail areas get a higher share: the face, the hair and the eyebrows carry the likeness.
+  // Detail areas get a higher share: the smooth face, the collar and the tie read best with more dots.
   const weight = i => {
     const y = cp[i * 3 + 1], z = cp[i * 3 + 2], p = cpart[i]
-    if (p === 4) return 2.4
-    if (p === 1) return 1.1
     if (p === 3) return 1.8
-    if (p === 0 && y > .07 && z > .02) return 2.6
-    if (p === 5) return 2.6
+    if (p === 1) return 1.4
+    if (p === 0 && y > .07 && z > .02) return 2
     if (p === 6) return .3
     if (p === 2) return .9
     return 1
@@ -212,23 +178,6 @@ export function buildBust(count, seed = 7, onProgress = null) {
     shade[d * 2] = Math.tanh((lap - 26) / 70)
     shade[d * 2 + 1] = Math.max(0, Math.min(1, 1 - ao * 34))
     part[d] = cpart[i]; rand[d] = R()
-  }
-  // 4. Hair texture: move hair dots along a combed flow (from the crown, forward, the fringe swept to one side) and lift
-  //    a few, so the crop reads as strands rather than a cap.
-  for (let d = 0; d < N; d++) {
-    if (part[d] !== 1) continue
-    const x = pos[d * 3], y = pos[d * 3 + 1], z = pos[d * 3 + 2], nx = nor[d * 3], ny = nor[d * 3 + 1], nz = nor[d * 3 + 2]
-    let fx = x * .6 + .25 * sstep(.0, .09, z), fy = -.55, fz = z - (-.07) + .3     // away from the crown, toward the front
-    const dn = fx * nx + fy * ny + fz * nz; fx -= dn * nx; fy -= dn * ny; fz -= dn * nz // onto the surface
-    const fl = len3(fx, fy, fz) || 1, t = (R() - .5) * .011, lift = Math.pow(R(), 6) * .006
-    pos[d * 3] = x + fx / fl * t + nx * lift; pos[d * 3 + 1] = y + fy / fl * t + ny * lift; pos[d * 3 + 2] = z + fz / fl * t + nz * lift
-    shade[d * 2] = Math.max(shade[d * 2], .15 + lift * 90)
-  }
-  for (let d = 0; d < N; d++) {
-    if (part[d] !== 5) continue
-    const lift = R() * .0012
-    for (let k = 0; k < 3; k++) pos[d * 3 + k] += nor[d * 3 + k] * lift
-    shade[d * 2] = Math.max(shade[d * 2], .1)
   }
   return { pos, nor, shade, part, rand, count: N }
 }
