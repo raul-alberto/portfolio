@@ -267,6 +267,15 @@ export const EDUCATION = [
 
 export const EXPERIENCE = [
   {
+    org: 'Pcbem Informática Lda',
+    title: 'IT Support Technician Intern',
+    kind: 'Estagiar T traineeship, 12 months',
+    period: 'January 2027 – Present',
+    points: [
+      'On-site technical support, hardware diagnostics, custom PC assembly, and component troubleshooting.',
+    ],
+  },
+  {
     org: 'Lotaçor — Serviço de Lotas e Vendagem dos Açores',
     title: 'IT Support Technician Intern',
     kind: '600-hour internship',
