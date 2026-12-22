@@ -1,44 +1,8 @@
-// HTML for the profile sheet and the CV. Used by the site and by cv.html (which the PDF is printed from).
+// HTML for the profile sheet and the CV download menus.
 import { CV_DOWNLOADS, PROFILE, PROJECTS, EDUCATION, EXPERIENCE, SKILLS, SKILL_SOURCES, CONTACT, STATUS, contactLinks, verifiedCerts } from './content.js'
 import { esc } from './util.js'
 
 const list = items => `<ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`
-
-// The first web link of a project; hosted downloads are relative paths and mean nothing on paper.
-const web = p => p.links.find(l => l.href.startsWith('https://'))
-
-export function renderCV() {
-  const P = PROFILE, certs = verifiedCerts()
-  const contact = [
-    P.email && `<a href="mailto:${esc(P.email)}">${esc(P.email)}</a>`,
-    P.github && `<a href="${esc(P.github)}">${esc(P.github.replace('https://', ''))}</a>`,
-    P.linkedin && `<a href="${esc(P.linkedin)}">linkedin.com/in/raul-alberto-7095a4401</a>`,
-  ].filter(Boolean).join('<br>')
-  const byArea = SKILLS.map(s => `<div><b>${esc(s.area)}:</b> ${s.items.filter(i => i[1] !== 'exploring').map(i => esc(i[0])).join(', ')}</div>`).join('')
-  const exploring = SKILLS.flatMap(s => s.items.filter(i => i[1] === 'exploring').map(i => i[0]))
-  return `
-  <header>
-    <div><h1>${esc(P.name)}</h1><p class="cv-role">${esc(P.role)}</p></div>
-    <p class="cv-contact">${esc(P.location)}<br>${contact}</p>
-  </header>
-  <section><h2>Personal information</h2><div>
-    <p>Based in ${esc(P.location)}.</p>
-    <p>Languages: ${P.languages.map(([l, v]) => `${esc(l)} (${esc(v.toLowerCase())})`).join(', ')}.</p>
-  </div></section>
-  <section><h2>Professional summary</h2><div><p>${esc(P.summary)}</p></div></section>
-  <section><h2>Education</h2><div>${EDUCATION.map(e => `<div class="cv-item">
-    <h3>${esc(e.title)}</h3><p class="cv-meta">${esc(e.org)} · ${esc(e.period)} · ${esc(e.level)}</p>
-    <p>Areas: ${e.areas.map(esc).join(', ')}.</p></div>`).join('')}</div></section>
-  <section><h2>Professional experience</h2><div>${EXPERIENCE.map(x => `<div class="cv-item">
-    <h3>${esc(x.title)}</h3><p class="cv-meta">${esc(x.org)} · ${esc(x.period)} · ${esc(x.kind)}</p>${list(x.points)}</div>`).join('')}</div></section>
-  <section><h2>Technical skills</h2><div class="cv-skills">${byArea}
-    <div><b>Currently exploring:</b> ${exploring.map(esc).join(', ')}</div></div></section>
-  <section><h2>Selected projects</h2><div>${PROJECTS.map(p => `<div class="cv-item">
-    <h3>${esc(p.title)} <span class="cv-meta">· ${esc(p.category)} · ${esc(STATUS[p.status].label)}${web(p) ? ' · ' + esc(web(p).href.replace('https://', '')) : ''}</span></h3>
-    <p>${esc(p.summary)}</p></div>`).join('')}</div></section>
-  ${certs.length ? `<section><h2>Certifications</h2><div>${list(certs.map(c => c.title))}</div></section>` : ''}
-  <section><h2>Contact</h2><div><p>${contact}</p></div></section>`
-}
 
 // Download menu used by the profile sheet and the CV dialog (behaviour lives in ui.js).
 export function downloadMenuHTML(id, { primary = false, end = false } = {}) {

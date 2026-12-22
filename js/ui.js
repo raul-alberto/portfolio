@@ -1,7 +1,7 @@
 // Overlays: project detail, profile sheet, CV, dock menu. One layer stack handles Escape, focus and restore.
 import { PROFILE, PROJECTS, STATUS } from './content.js'
 import { makeArt } from './art.js'
-import { renderCV, renderProfile, downloadMenuHTML } from './cv.js'
+import { renderProfile, downloadMenuHTML } from './cv.js'
 import { esc, chipsHTML, statusHTML, REDUCED, EXPO, gsap } from './util.js'
 
 const stack = []
@@ -107,12 +107,9 @@ sheet.addEventListener('click', e => { if (e.target === sheet) closeEl(sheet) })
 
 /* ---------- CV ---------- */
 const cvd = document.getElementById('cv')
-document.getElementById('cv-body').innerHTML = renderCV()
-document.getElementById('cv-actions').innerHTML =
-  downloadMenuHTML('dl-cv', { primary: true, end: true }) +
-  `<a class="btn" href="cv.html" target="_blank" rel="noopener">Printable page ↗</a>`
+document.getElementById('cv-actions').innerHTML = downloadMenuHTML('dl-cv', { primary: true, end: true })
 export function openCV() {
-  const doc = cvd.querySelector('.cv-doc')
+  const doc = cvd.querySelector('.cv-pair')
   open(cvd, {
     enter: m => { gsap().fromTo(cvd, { opacity: 0 }, { opacity: 1, duration: .35 * m }); gsap().fromTo(doc, { y: 20 * m }, { y: 0, duration: .7 * m, ease: EXPO }) },
     exit: (m, done) => { gsap().to(doc, { y: 14 * m, duration: .3 * m }); gsap().to(cvd, { opacity: 0, duration: .3 * m, onComplete: done }) },

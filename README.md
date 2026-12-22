@@ -23,7 +23,11 @@ GitHub Pages serves the `gh-pages` branch. It holds the same files as this branc
 
 ## CV downloads
 
-The "Download CV" menu reads `CV_DOWNLOADS` in `js/content.js`. It offers the Portuguese CV (`cv/Raul-Alberto-CV-Portugal.pdf`), the Canadian resume (`cv/Raul-Resume-Canada.pdf`) and both in one ZIP. After replacing either PDF, run `python scripts/build-cv-zip.py` to rebuild the ZIP.
+The "Download CV" menu reads `CV_DOWNLOADS` in `js/content.js`. It offers the Portuguese CV (`cv/Raul-Alberto-CV-Portugal.pdf`), the Canadian resume (`cv/Raul-Resume-Canada.pdf`) and both in one ZIP. "View CV" (and `cv.html`) shows page 1 of the Portuguese CV on the left and the Canadian resume on the right, as pictures (`cv/*.webp`) that link to the PDFs. After replacing either PDF, run `python scripts/build-cv-zip.py` to rebuild the ZIP, and rebuild its picture:
+
+```
+pdftoppm -f 1 -l 1 -png -scale-to-x 1400 -scale-to-y -1 cv/Raul-Resume-Canada.pdf /tmp/page   # then save /tmp/page-1.png as cv/Raul-Resume-Canada.webp
+```
 
 ## PennyPath downloads
 
